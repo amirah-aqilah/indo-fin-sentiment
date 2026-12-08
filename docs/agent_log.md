@@ -1,0 +1,24 @@
+# Coding agent log
+
+Raw notes on how coding agents were used, for the report's "use of coding agents" section. Add your own impressions as you go: what you had to fix, what surprised you, what you'd do differently.
+
+## Session 1 — Dec 8, Claude (Opus 5.5) in the Claude desktop app, linked to my Mac folder
+
+**Asked for:** topic brainstorm → proposal → full repo scaffold.
+
+**What the agent did**
+- Checked the data source before writing code: CNBC Indonesia's robots.txt allows crawling and its market index paginates with `?page=N`; Kontan's robots.txt blocks crawlers, so it was dropped.
+- Found that its sandbox couldn't reach CNBC, Hugging Face or Yahoo Finance. It wrote the code there and tested it offline, and I run the network steps on my Mac.
+- Wrote the code stage by stage and committed after each stage, with tests:
+  - scraper parser tested against an HTML fixture
+  - training loop tested with a tiny random BERT built on the fly, so no download was needed
+  - Granger test checked on synthetic data with a planted 1-day lead
+- Ran the whole pipeline end to end on 5,000 fake headlines before any real data existed.
+
+**What broke / needed fixing**
+- Git inside the sandboxed folder failed: the sandbox blocks file deletion and git deletes its own lock files. Fixed by moving the repo to its own folder (`~/Documents/indo-fin-sentiment`) with delete permission scoped to just that folder.
+- `statsmodels` removed the `verbose` argument from `grangercausalitytests`, so the first version crashed. Caught by the synthetic test.
+- pandas `groupby().apply()` deprecation warning in the data-fraction sampling; replaced with `groupby().sample()`.
+- The bar chart title was clipped; caught by actually looking at the PNG.
+**My notes / impressions**
+- (fill in)
