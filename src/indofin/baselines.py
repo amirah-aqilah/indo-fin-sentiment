@@ -1,15 +1,11 @@
-"""Non-deep-learning baselines.
+"""Baseline: TF-IDF + logistic regression.
 
-1. LexiconClassifier: counts hand-written Indonesian finance words
-   (e.g. "menguat", "anjlok"). No training. This is roughly what a
-   dictionary-based monitoring setup does.
-2. TF-IDF + logistic regression: word 1-2 grams + character 2-5 grams,
-   trained on the LLM-labeled train split, C tuned on val.
+Word 1-2 grams + character 2-5 grams (character n-grams help with Indonesian
+affixes like me-/di-/-kan), trained on the LLM-labeled train split, with the
+regularization strength C picked on the val split.
 """
 
 from __future__ import annotations
-
-import re
 
 import joblib
 import numpy as np
@@ -20,51 +16,7 @@ from sklearn.pipeline import FeatureUnion, Pipeline
 
 from indofin.config import LABELS, MODELS
 
-# Phrases are matched before single words so "net sell" isn't missed.
-POSITIVE = {
-    "naik", "menguat", "melesat", "melonjak", "meroket", "terbang", "menghijau", "hijau",
-    "rebound", "pulih", "bangkit", "tumbuh", "bertumbuh", "untung", "laba", "cuan", "rekor",
-    "surplus", "borong", "memborong", "akumulasi", "positif", "optimis", "optimistis",
-    "perkasa", "ekspansi", "kinclong", "moncer", "cerah", "ngegas", "tancap", "lonjakan",
-    "kenaikan", "penguatan", "dividen", "buyback", "masuk", "inflow", "tertinggi",
-    "net buy", "zona hijau", "all time high", "ath", "beli", "diburu", "bullish",
-}
-NEGATIVE = {
-    "turun", "melemah", "anjlok", "ambruk", "ambles", "amblas", "longsor", "merosot", "jatuh",
-    "terjun", "terkoreksi", "koreksi", "tertekan", "lesu", "loyo", "memerah", "merah", "rugi",
-    "kerugian", "boncos", "defisit", "krisis", "resesi", "gagal", "bangkrut", "pailit", "phk",
-    "kabur", "keluar", "outflow", "jual", "dilepas", "buang", "negatif", "pesimis", "waspada",
-    "suspensi", "suspend", "delisting", "gugatan", "digugat", "korupsi", "kasus", "sanksi",
-    "penurunan", "pelemahan", "terendah", "net sell", "zona merah", "bearish", "terpuruk",
-    "babak belur", "rontok", "kebakaran", "gagal bayar", "tekor", "susut", "lemah",
-}
-_PHRASES = sorted([w for w in POSITIVE | NEGATIVE if " " in w], key=len, reverse=True)
-_TOKEN_RE = re.compile(r"[a-z]+")
-
-
-def _features(text: str) -> tuple[int, int]:
-    t = text.lower()
-    pos = neg = 0
-    for ph in _PHRASES:
-        if ph in t:
-            pos += ph in POSITIVE
-            neg += ph in NEGATIVE
-            t = t.replace(ph, " ")
-    for tok in _TOKEN_RE.findall(t):
-        pos += tok in POSITIVE
-        neg += tok in NEGATIVE
-    return pos, neg
-
-
-class LexiconClassifier:
-    name = "lexicon"
-
-    def predict(self, texts) -> list[str]:
-        out = []
-        for t in texts:
-            pos, neg = _features(t)
-            out.append("positive" if pos > neg else "negative" if neg > pos else "neutral")
-        return out
+TFIDF_PATH = MODELS / "tfidf_logreg.joblib"
 
 
 def make_tfidf(C: float = 1.0) -> Pipeline:
@@ -76,16 +28,16 @@ def make_tfidf(C: float = 1.0) -> Pipeline:
     return Pipeline([("tfidf", feats), ("clf", clf)])
 
 
-def fit_tfidf(train, val, grid=(0.3, 1.0, 3.0, 10.0)) -> tuple[Pipeline, dict]:
-    """Pick C by val macro-F1, then refit on train+val."""
+def fit_tfidf(train, val, grid=(0.3, 1.0, 3.0, 10.0)) -> tuple[Pipeline, float]:
+    """Pick C by val macro-F1, refit on train+val, save to models/."""
     scores = {}
     for C in grid:
         m = make_tfidf(C).fit(train.headline, train.label)
         scores[C] = f1_score(val.label, m.predict(val.headline), average="macro", labels=LABELS)
     best_C = max(scores, key=scores.get)
-    both = np.concatenate([train.headline.values, val.headline.values])
+    X = np.concatenate([train.headline.values, val.headline.values])
     y = np.concatenate([train.label.values, val.label.values])
-    model = make_tfidf(best_C).fit(both, y)
+    model = make_tfidf(best_C).fit(X, y)
     MODELS.mkdir(parents=True, exist_ok=True)
-    joblib.dump(model, MODELS / "tfidf_logreg.joblib")
-    return model, {"best_C": best_C, "val_macro_f1_by_C": scores}
+    joblib.dump(model, TFIDF_PATH)
+    return model, best_C

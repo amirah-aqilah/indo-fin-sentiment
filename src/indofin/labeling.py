@@ -101,7 +101,11 @@ def merge(val_frac: float) -> None:
     print("train label dist:\n" + train["llm_label"].value_counts(normalize=True).round(3).to_string())
 
     if not GOLD_DONE.exists():
-        print(f"\nno {GOLD_DONE.name} yet -- hand-label {GOLD_TODO.name} and save it under that name, then rerun")
+        # fallback: test on held-out LLM labels (weaker -- note it in the report)
+        test = df[df.is_gold][cols + ["llm_label"]].rename(columns={"llm_label": "label"})
+        test.to_csv(SPLITS / "test.csv", index=False)
+        print(f"\nno {GOLD_DONE.name}: test set ({len(test)}) uses held-out LLM labels. "
+              f"Hand-label {GOLD_TODO.name} and rerun for a human-checked test set.")
         return
     gold = _read_labels(GOLD_DONE)
     test = df[df.is_gold][cols + ["llm_label"]].merge(gold, on="article_id")
@@ -117,9 +121,9 @@ def main() -> None:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = p.add_subparsers(dest="cmd", required=True)
     pp = sub.add_parser("prepare")
-    pp.add_argument("--n-label", type=int, default=3300)
-    pp.add_argument("--n-gold", type=int, default=300)
-    pp.add_argument("--batch-size", type=int, default=300)
+    pp.add_argument("--n-label", type=int, default=2500)
+    pp.add_argument("--n-gold", type=int, default=200)
+    pp.add_argument("--batch-size", type=int, default=250)
     pm = sub.add_parser("merge")
     pm.add_argument("--val-frac", type=float, default=0.15)
     args = p.parse_args()

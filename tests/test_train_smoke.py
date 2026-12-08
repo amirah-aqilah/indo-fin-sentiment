@@ -1,13 +1,12 @@
-"""Offline smoke test: trains a tiny random BERT for one epoch on fake data.
+"""Offline smoke test: trains a tiny random BERT on fake data.
 
-Doesn't download anything, so it checks the training loop / saving / loading
-without needing Hugging Face access.
+Doesn't download anything, so it checks the training loop, saving and
+loading without needing Hugging Face access.
 """
 
 import pandas as pd
 from transformers import BertConfig, BertForSequenceClassification, BertTokenizerFast
 
-from indofin.baselines import LexiconClassifier
 from indofin.predict import HFClassifier
 from indofin.train import build_parser, train
 
@@ -40,30 +39,8 @@ def test_train_and_predict(tmp_path):
         "--model-name", str(base), "--train", str(tmp_path / "train.csv"), "--val", str(tmp_path / "val.csv"),
         "--epochs", "2", "--lr", "1e-3", "--batch-size", "8", "--out", str(out),
     ])
-    cfg = train(args)
+    res = train(args)
     assert (out / "history.json").exists()
-    assert 0.0 <= cfg["best_val_macro_f1"] <= 1.0
-    clf = HFClassifier(str(out))
-    probs = clf.predict_proba(["ihsg naik", "rupiah melemah"])
+    assert 0.0 <= res["best_val_macro_f1"] <= 1.0
+    probs = HFClassifier(str(out)).predict_proba(["ihsg naik", "rupiah melemah"])
     assert probs.shape == (2, 3)
-
-
-def test_freeze_encoder(tmp_path):
-    base = tmp_path / "tiny"
-    base.mkdir()
-    _tiny_model(base)
-    _fake_split(30).to_csv(tmp_path / "train.csv", index=False)
-    _fake_split(9).to_csv(tmp_path / "val.csv", index=False)
-    args = build_parser().parse_args([
-        "--model-name", str(base), "--train", str(tmp_path / "train.csv"), "--val", str(tmp_path / "val.csv"),
-        "--epochs", "1", "--freeze-encoder", "--out", str(tmp_path / "frozen"),
-    ])
-    cfg = train(args)
-    assert cfg["n_trainable_params"] < 100  # only the 16x3 classifier + bias
-
-
-def test_lexicon():
-    preds = LexiconClassifier().predict([
-        "IHSG Menguat, Asing Net Buy Rp1 T", "Saham Tambang Anjlok, Asing Kabur", "Jadwal RUPS Pekan Ini",
-    ])
-    assert preds == ["positive", "negative", "neutral"]

@@ -1,7 +1,7 @@
 [project]
 name = "indo-fin-sentiment"
 version = "0.1.0"
-description = "Sentiment classification of Indonesian financial news headlines with fine-tuned IndoBERT, plus a daily market sentiment index"
+description = "Sentiment classification of Indonesian financial news headlines with fine-tuned IndoBERT"
 readme = "README.md"
 requires-python = ">=3.10"
 dependencies = [
@@ -13,8 +13,6 @@ dependencies = [
     "requests>=2.31",
     "beautifulsoup4>=4.12",
     "matplotlib>=3.8",
-    "statsmodels>=0.14",
-    "yfinance>=0.2.40",
     "gradio>=4.0",
     "tqdm>=4.66",
 ]

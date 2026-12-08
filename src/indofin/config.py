@@ -15,10 +15,11 @@ HEADLINES_CSV = RAW / "cnbc_market_headlines.csv"
 LABELS = ["negative", "neutral", "positive"]
 LABEL2ID = {l: i for i, l in enumerate(LABELS)}
 ID2LABEL = {i: l for l, i in LABEL2ID.items()}
-# score used for the sentiment index
-LABEL_SCORE = {"negative": -1.0, "neutral": 0.0, "positive": 1.0}
 
 DEFAULT_BASE_MODEL = "indobenchmark/indobert-base-p1"
+FINETUNED = MODELS / "indobert_ft"
+# existing Indonesian sentiment model (trained on reviews, not finance) used as a baseline
+OFFSHELF_MODEL = "w11wo/indonesian-roberta-base-sentiment-classifier"
 SEED = 42
 
 

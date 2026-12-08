@@ -20,5 +20,9 @@ Raw notes on how coding agents were used, for the report's "use of coding agents
 - `statsmodels` removed the `verbose` argument from `grangercausalitytests`, so the first version crashed. Caught by the synthetic test.
 - pandas `groupby().apply()` deprecation warning in the data-fraction sampling; replaced with `groupby().sample()`.
 - The bar chart title was clipped; caught by actually looking at the PNG.
+
+**Scope change**
+- The first version had a sentiment index vs IHSG with Granger tests, a frozen-encoder experiment and a learning curve. I asked the agent to simplify. It cut all of these and kept one fine-tuned model plus two baselines. The earlier version is still in the git history.
+
 **My notes / impressions**
 - (fill in)

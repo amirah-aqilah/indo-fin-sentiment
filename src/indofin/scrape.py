@@ -6,7 +6,7 @@ URLs embed a timestamp, e.g. /market/20261208065749-17-791848/slug, which we
 use as the publish time (WIB).
 
 Usage:
-    uv run python -m indofin.scrape --pages 1000
+    uv run python -m indofin.scrape --pages 150
 
 The scrape is resumable: rows are appended to the CSV after every page and
 already-seen URLs are skipped, so you can stop with Ctrl-C and rerun.
@@ -129,7 +129,7 @@ def scrape(pages: int, start_page: int, delay: float, out: Path) -> None:
 
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("--pages", type=int, default=1000, help="number of index pages to fetch")
+    p.add_argument("--pages", type=int, default=150, help="number of index pages to fetch")
     p.add_argument("--start-page", type=int, default=1)
     p.add_argument("--delay", type=float, default=1.5, help="seconds between requests (be polite)")
     p.add_argument("--out", type=Path, default=HEADLINES_CSV)
