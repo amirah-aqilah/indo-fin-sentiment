@@ -38,7 +38,9 @@ SPLITS = DATA / "splits"
 
 def load_headlines(path: Path = HEADLINES_CSV) -> pd.DataFrame:
     df = pd.read_csv(path, dtype={"article_id": str})
-    df["headline"] = df["headline"].astype(str).str.strip()
+    # drop media prefixes like "Video: " / "Foto: " so they don't become a shortcut feature
+    df["headline"] = (df["headline"].astype(str).str.replace(r"^(Video|Foto|Infografis)\s*:\s*", "", regex=True)
+                      .str.strip())
     df = df.drop_duplicates("article_id").drop_duplicates("headline")
     df["published"] = pd.to_datetime(df["published"])
     return df.sort_values("published").reset_index(drop=True)
