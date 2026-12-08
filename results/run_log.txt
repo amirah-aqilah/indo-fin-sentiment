@@ -1,0 +1,185 @@
+=== setup ===
+Using CPython 3.13.5 interpreter at: /opt/anaconda3/bin/python
+Creating virtual environment at: .venv
+Resolved 151 packages in 6ms
+   Building indo-fin-sentiment @ file:///Users/amirahhha/Documents/indo-fin-sentiment
+Downloading networkx (2.0MiB)
+Downloading gradio (29.9MiB)
+Downloading tokenizers (3.0MiB)
+Downloading kernels (2.2MiB)
+Downloading sympy (6.0MiB)
+Downloading fonttools (3.6MiB)
+Downloading transformers (13.4MiB)
+Downloading pillow (4.6MiB)
+Downloading pygments (1.2MiB)
+Downloading numpy (5.3MiB)
+Downloading pandas (10.7MiB)
+Downloading hf-xet (3.5MiB)
+Downloading scikit-learn (7.9MiB)
+Downloading scipy (19.5MiB)
+Downloading matplotlib (8.9MiB)
+Downloading pydantic-core (2.0MiB)
+Downloading torch (132.1MiB)
+ Downloaded pygments
+ Downloaded pydantic-core
+ Downloaded networkx
+ Downloaded kernels
+      Built indo-fin-sentiment @ file:///Users/amirahhha/Documents/indo-fin-sentiment
+ Downloaded tokenizers
+ Downloaded hf-xet
+ Downloaded fonttools
+ Downloaded pillow
+ Downloaded numpy
+ Downloaded sympy
+ Downloaded scikit-learn
+ Downloaded matplotlib
+ Downloaded pandas
+ Downloaded transformers
+ Downloaded scipy
+ Downloaded gradio
+ Downloaded torch
+Prepared 84 packages in 12.73s
+Installed 84 packages in 854ms
+ + annotated-doc==0.0.7
+ + annotated-types==0.8.0
+ + anyio==4.16.0
+ + audioop-lts==0.2.2
+ + beautifulsoup4==4.15.0
+ + brotli==1.2.1
+ + certifi==2026.11.20
+ + charset-normalizer==3.5.3
+ + click==8.5.1
+ + cloudpickle==3.1.3
+ + contourpy==1.4.0
+ + cycler==0.12.1
+ + fastapi==0.165.2
+ + filelock==4.3.3
+ + fonttools==4.69.1
+ + fsspec==2026.9.0
+ + gradio==6.33.0
+ + gradio-client==2.7.2
+ + groovy==0.1.2
+ + h11==0.16.0
+ + hf-gradio==0.4.1
+ + hf-xet==1.8.2
+ + httpcore==1.0.9
+ + httpcore2==2.18.1
+ + httpx==0.29.0
+ + httpx2==2.18.1
+ + huggingface-hub==2.6.0
+ + idna==3.21
+ + indo-fin-sentiment==0.1.0 (from file:///Users/amirahhha/Documents/indo-fin-sentiment)
+ + iniconfig==2.3.1
+ + jinja2==3.1.6
+ + joblib==1.6.0
+ + kernels==0.19.1
+ + kiwisolver==1.5.1
+ + markdown-it-py==4.3.0
+ + markupsafe==3.0.4
+ + matplotlib==3.11.2
+ + mdurl==0.1.2
+ + mpmath==1.3.0
+ + narwhals==2.31.0
+ + networkx==3.7
+ + numpy==2.5.5
+ + opentelemetry-api==1.46.1
+ + orjson==3.13.0
+ + packaging==26.4
+ + pandas==3.1.2
+ + pillow==13.0.0
+ + pluggy==1.7.0
+ + pydantic==2.14.4
+ + pydantic-core==2.50.5
+ + pydub==0.25.1
+ + pygments==2.21.0
+ + pyparsing==3.3.3
+ + pytest==9.2.0
+ + python-dateutil==4.0.0
+ + python-multipart==0.0.34
+ + pytz==2026.6
+ + pyyaml==6.0.4
+ + regex==2026.12.6
+ + requests==2.34.2
+ + rich==15.0.0
+ + safehttpx==0.1.7
+ + safetensors==0.8.0
+ + scikit-learn==1.9.1
+ + scipy==1.18.1
+ + semantic-version==2.10.0
+ + setuptools==84.2.1
+ + shellingham==1.5.4
+ + soupsieve==4.1.4
+ + starlette==1.10.0
+ + sympy==1.14.0
+ + threadpoolctl==3.8.0
+ + tokenizers==0.23.3
+ + tomlkit==0.14.0
+ + torch==2.15.0
+ + tqdm==4.70.1
+ + transformers==5.27.0
+ + truststore==0.10.5
+ + typer==0.29.3
+ + typing-extensions==4.16.0
+ + typing-inspection==0.4.5
+ + tzdata==2026.6
+ + urllib3==2.8.0
+ + uvicorn==0.56.0
+=== train ===
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[transformers] You passed `num_labels=3` which is incompatible to the `id2label` map of length `5`.
+device=mps  train=1530  val=270  model=indobenchmark/indobert-base-p1
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 15317.23it/s]
+[transformers] [1mBertForSequenceClassification LOAD REPORT[0m from: indobenchmark/indobert-base-p1
+Key               | Status  | 
+------------------+---------+-
+classifier.weight | MISSING | 
+classifier.bias   | MISSING | 
+
+Notes:
+- MISSING:	those params were newly initialized because missing from the checkpoint. Consider training on your downstream task.
+  epoch 1 step 20/48 loss 1.0132
+  epoch 1 step 40/48 loss 0.8326
+epoch 1: train_loss 0.8921  val_loss 0.6447  val_F1 0.6162
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00,  1.72it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00,  1.72it/s]
+  epoch 2 step 20/48 loss 0.5287
+  epoch 2 step 40/48 loss 0.5106
+epoch 2: train_loss 0.5072  val_loss 0.4926  val_F1 0.7600
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00,  1.49it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00,  1.49it/s]
+  epoch 3 step 20/48 loss 0.3108
+  epoch 3 step 40/48 loss 0.2490
+epoch 3: train_loss 0.2774  val_loss 0.4341  val_F1 0.8133
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00,  1.22it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00,  1.22it/s]
+  epoch 4 step 20/48 loss 0.1697
+  epoch 4 step 40/48 loss 0.1429
+epoch 4: train_loss 0.1628  val_loss 0.4478  val_F1 0.8231
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:01<00:00,  1.34s/it]Writing model shards: 100%|██████████| 1/1 [00:01<00:00,  1.34s/it]
+saved best model (val F1 0.8231) to /Users/amirahhha/Documents/indo-fin-sentiment/models/indobert_ft
+=== evaluate ===
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/Users/amirahhha/Documents/indo-fin-sentiment/src/indofin/evaluate.py", line 135, in <module>
+    main()
+    ~~~~^^
+  File "/Users/amirahhha/Documents/indo-fin-sentiment/src/indofin/evaluate.py", line 103, in main
+    test = pd.read_csv(SPLITS / "test.csv", dtype={"article_id": str})
+  File "/Users/amirahhha/Documents/indo-fin-sentiment/.venv/lib/python3.13/site-packages/pandas/io/parsers/readers.py", line 1876, in read_csv
+    return _read(filepath_or_buffer, kwds)
+  File "/Users/amirahhha/Documents/indo-fin-sentiment/.venv/lib/python3.13/site-packages/pandas/io/parsers/readers.py", line 425, in _read
+    parser = TextFileReader(filepath_or_buffer, **kwds)
+  File "/Users/amirahhha/Documents/indo-fin-sentiment/.venv/lib/python3.13/site-packages/pandas/io/parsers/readers.py", line 2731, in __init__
+    self._engine = self._make_engine(f, self.engine)
+                   ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "/Users/amirahhha/Documents/indo-fin-sentiment/.venv/lib/python3.13/site-packages/pandas/io/parsers/readers.py", line 2998, in _make_engine
+    self.handles = get_handle(
+                   ~~~~~~~~~~^
+        f,
+        ^^
+    ...<6 lines>...
+        storage_options=self.options.get("storage_options", None),
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/Users/amirahhha/Documents/indo-fin-sentiment/.venv/lib/python3.13/site-packages/pandas/io/common.py", line 954, in get_handle
+    handle = open(handle, ioargs.mode)
+FileNotFoundError: [Errno 2] No such file or directory: '/Users/amirahhha/Documents/indo-fin-sentiment/data/splits/test.csv'

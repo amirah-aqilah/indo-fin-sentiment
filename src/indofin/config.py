@@ -18,8 +18,6 @@ ID2LABEL = {i: l for l, i in LABEL2ID.items()}
 
 DEFAULT_BASE_MODEL = "indobenchmark/indobert-base-p1"
 FINETUNED = MODELS / "indobert_ft"
-# existing Indonesian sentiment model (trained on reviews, not finance) used as a baseline
-OFFSHELF_MODEL = "w11wo/indonesian-roberta-base-sentiment-classifier"
 SEED = 42
 
 

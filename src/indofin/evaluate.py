@@ -2,11 +2,10 @@
 
     uv run python -m indofin.evaluate
 
-Models compared:
-  tfidf_logreg   TF-IDF + logistic regression (classic ML baseline)
-  offshelf_smsa  existing Indonesian sentiment model, trained on reviews, not finance
-  indobert_ft    IndoBERT fine-tuned on our headlines
-  llm_labels     the LLM labels themselves (only shown when the test set is human-labeled)
+Models compared on the 100 hand-labeled test headlines:
+  tfidf_logreg   TF-IDF + logistic regression (baseline)
+  indobert_ft    IndoBERT fine-tuned on the 350 AI-labeled training headlines
+Metrics: macro-F1, accuracy, confusion matrix.
 
 Writes results/metrics.csv, results/test_predictions.csv,
 results/errors_indobert_ft.csv and figures in results/figures/.
@@ -25,11 +24,10 @@ from matplotlib.patches import Patch
 from sklearn.metrics import accuracy_score, confusion_matrix, f1_score
 
 from indofin.baselines import fit_tfidf
-from indofin.config import DATA, FIGURES, FINETUNED, LABELS, OFFSHELF_MODEL, RESULTS, ensure_dirs
+from indofin.config import DATA, FIGURES, FINETUNED, LABELS, RESULTS, ensure_dirs
 
 SPLITS = DATA / "splits"
-NICE = {"tfidf_logreg": "TF-IDF + LR", "offshelf_smsa": "Off-the-shelf\n(reviews model)",
-        "indobert_ft": "IndoBERT\nfine-tuned", "llm_labels": "LLM labels"}
+NICE = {"tfidf_logreg": "TF-IDF + LR", "indobert_ft": "IndoBERT fine-tuned"}
 
 
 def metrics_row(name, y_true, y_pred) -> dict:
@@ -41,13 +39,13 @@ def metrics_row(name, y_true, y_pred) -> dict:
 
 def plot_bars(metrics: pd.DataFrame, path) -> None:
     m = metrics.sort_values("macro_f1")
-    color = {"tfidf_logreg": "#9aa5b1", "offshelf_smsa": "#9aa5b1", "indobert_ft": "#2b6cb0", "llm_labels": "#c9a227"}
-    fig, ax = plt.subplots(figsize=(7, 0.7 * len(m) + 1.2))
+    color = {"tfidf_logreg": "#9aa5b1", "indobert_ft": "#2b6cb0"}
+    fig, ax = plt.subplots(figsize=(7, 2.6))
     ax.barh([NICE[n] for n in m.model], m.macro_f1, color=[color[n] for n in m.model])
     for y, v in enumerate(m.macro_f1):
         ax.text(v + 0.01, y, f"{v:.3f}", va="center", fontsize=9)
     ax.set_xlim(0, 1.1)
-    ax.set_xlabel("macro-F1 on test set")
+    ax.set_xlabel("macro-F1 on 100 hand-labeled test headlines")
     ax.set_title("Model comparison")
     ax.legend(handles=[Patch(color="#9aa5b1", label="baseline"), Patch(color="#2b6cb0", label="our model")],
               loc="lower right", fontsize=8)
@@ -103,22 +101,15 @@ def main() -> None:
     train = pd.read_csv(SPLITS / "train.csv")
     val = pd.read_csv(SPLITS / "val.csv")
     test = pd.read_csv(SPLITS / "test.csv", dtype={"article_id": str})
-    human_test = "llm_label" in test.columns
     preds: dict[str, list] = {}
 
     tfidf, best_C = fit_tfidf(train, val)
     print(f"TF-IDF best C={best_C}")
     preds["tfidf_logreg"] = list(tfidf.predict(test.headline))
 
-    from indofin.predict import HFClassifier
-    try:
-        preds["offshelf_smsa"] = HFClassifier(OFFSHELF_MODEL).predict(test.headline)
-    except Exception as e:  # download problems shouldn't kill the run
-        print(f"skipping off-the-shelf model: {e}")
     if FINETUNED.exists():
+        from indofin.predict import HFClassifier
         preds["indobert_ft"] = HFClassifier(str(FINETUNED)).predict(test.headline)
-    if human_test:
-        preds["llm_labels"] = list(test.llm_label)
 
     metrics = pd.DataFrame([metrics_row(n, test.label, p) for n, p in preds.items()])
     metrics = metrics.sort_values("macro_f1", ascending=False).round(4)
@@ -135,7 +126,7 @@ def main() -> None:
         print(f"\n{len(err)} IndoBERT errors -> results/errors_indobert_ft.csv")
 
     plot_bars(metrics, FIGURES / "model_comparison.png")
-    plot_confusions(test, {k: v for k, v in preds.items() if k != "llm_labels"}, FIGURES / "confusion_matrices.png")
+    plot_confusions(test, preds, FIGURES / "confusion_matrices.png")
     plot_training(FIGURES / "training_curves.png")
     print(f"figures -> {FIGURES}")
 

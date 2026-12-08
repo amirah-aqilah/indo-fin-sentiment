@@ -104,7 +104,7 @@ def train(args) -> dict:
             sched.step()
             opt.zero_grad()
             run_loss.append(loss.item())
-            if step % 20 == 0:
+            if step % 10 == 0:
                 print(f"  epoch {epoch} step {step}/{len(train_loader)} loss {np.mean(run_loss[-20:]):.4f}")
         val_loss, val_f1 = evaluate(model, val_loader, device)
         rec = {"epoch": epoch, "train_loss": float(np.mean(run_loss)), "val_loss": val_loss,
@@ -127,9 +127,9 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--out", default=str(FINETUNED))
     p.add_argument("--train", type=Path, default=SPLITS / "train.csv")
     p.add_argument("--val", type=Path, default=SPLITS / "val.csv")
-    p.add_argument("--epochs", type=int, default=4)
-    p.add_argument("--lr", type=float, default=2e-5)
-    p.add_argument("--batch-size", type=int, default=32)
+    p.add_argument("--epochs", type=int, default=6)
+    p.add_argument("--lr", type=float, default=3e-5)
+    p.add_argument("--batch-size", type=int, default=16)
     p.add_argument("--max-len", type=int, default=64)
     p.add_argument("--seed", type=int, default=SEED)
     return p

@@ -11,6 +11,7 @@ fi
 mkdir -p results
 {
   echo "=== setup ===";    uv sync
+  echo "=== test set ==="; uv run python -m indofin.labeling finalize
   echo "=== train ===";    uv run python -m indofin.train
   echo "=== evaluate ==="; uv run python -m indofin.evaluate
   echo "=== DONE ==="

@@ -1,63 +1,70 @@
 # indo-fin-sentiment
 
-A model that reads **Indonesian financial news headlines** and labels them **positive, neutral or negative**. IndoBERT is fine-tuned in PyTorch on ~2,500 CNBC Indonesia headlines and compared against two baselines. A Gradio app lets you try it on any headline.
+A sentiment classifier for **Indonesian financial news headlines** from CNBC Indonesia's Market section. It labels each headline **positive, neutral or negative** from an investor's perspective. IndoBERT is fine-tuned in PyTorch and compared against a TF-IDF + logistic regression baseline.
 
 APAN 5910 Deep Learning final project, Fall 2026 · Amirah (aa5816)
 
 ## Why
 
-Most financial sentiment models (FinBERT, Financial PhraseBank) only work in English. Existing Indonesian sentiment models are trained on product and app reviews, not market news, so they don't know that *asing keluar* (foreign outflow) or *terkoreksi* is bad news for investors.
+Most financial sentiment models (FinBERT, Financial PhraseBank) only work in English. A model for Indonesian market news would help an investor-relations team, like the one at OJK, track how the market is being talked about.
+
+## Data
+
+| Split | Headlines | Labels |
+|---|---|---|
+| Train | 350 | AI-assisted (Claude, following [`docs/labeling_guidelines.md`](docs/labeling_guidelines.md)) |
+| Validation | 50 | AI-assisted |
+| Test | 100 | **Hand-labeled by me**, roughly equal across the 3 classes |
+
+All headlines come from CNBC Indonesia's Market news index (3,198 scraped, Sep–Dec 2026). The test headlines are never used for training, and I labeled them without seeing the AI labels.
+
+## Models and metrics
+
+- **Baseline:** TF-IDF (word + character n-grams) + logistic regression
+- **Deep learning:** `indobenchmark/indobert-base-p1` fine-tuned with a PyTorch training loop
+- **Metrics on the test set:** macro-F1, accuracy, confusion matrix
 
 ## Run it
 
 ```bash
-uv sync
-uv run python -m indofin.app          # demo at http://127.0.0.1:7860 (needs a trained model, see below)
+bash run.sh                       # set up, train IndoBERT, evaluate (needs internet for the model download)
+uv run python -m indofin.app      # demo at http://127.0.0.1:7860
 ```
 
-## Full pipeline
+Step by step:
 
 ```bash
-uv run python -m indofin.scrape              # 1. scrape ~3,000 headlines (~5 min)
-uv run python -m indofin.labeling prepare    # 2. sample headlines into labeling batches
-#    labels go in data/labels/llm/ (LLM, Claude) and data/labels/gold_labeled.csv (human check)
-uv run python -m indofin.labeling merge      # 3. build train / val / test splits
-uv run python -m indofin.train               # 4. fine-tune IndoBERT
-uv run python -m indofin.evaluate            # 5. compare models, make figures
-uv run python -m indofin.app                 # 6. demo
+uv sync
+uv run python -m indofin.scrape              # scrape headlines
+uv run python -m indofin.labeling prepare    # sample headlines into AI-labeling batches
+uv run python -m indofin.labeling split      # 350 train / 50 val + 100 test headlines to hand-label
+uv run python -m indofin.labeling finalize   # after hand-labeling: build test set
+uv run python -m indofin.train               # fine-tune IndoBERT
+uv run python -m indofin.evaluate            # metrics + figures in results/
+uv run python -m indofin.app                 # demo
 ```
 
 Tests (offline): `uv run pytest`
-
-## How it works
-
-1. **Data:** headlines from CNBC Indonesia's Market section.
-2. **Labels:** Claude labels every headline using [`docs/labeling_guidelines.md`](docs/labeling_guidelines.md). A held-out set of 200 is used only for testing.
-3. **Models:**
-   - **TF-IDF + logistic regression:** classic ML baseline
-   - **Off-the-shelf** `w11wo/indonesian-roberta-base-sentiment-classifier`: an existing Indonesian sentiment model trained on reviews, used without finance training
-   - **IndoBERT** (`indobenchmark/indobert-base-p1`) fine-tuned on our headlines
-4. **Metric:** macro-F1, which treats the three classes equally, so a model can't score well by always predicting `neutral`.
 
 ## Files
 
 ```
 src/indofin/
   scrape.py      scraper
-  labeling.py    labeling batches + train/val/test split
+  labeling.py    labeling batches + train/val/test splits
   baselines.py   TF-IDF + logistic regression
   train.py       IndoBERT fine-tuning (PyTorch)
   predict.py     run a trained model on new text
-  evaluate.py    metrics + figures
+  evaluate.py    macro-F1, accuracy, confusion matrices, figures
   app.py         Gradio demo
 docs/            labeling guidelines, coding-agent log
 results/         metrics and figures
 ```
 
-## Data and references
+## References
 
-- CNBC Indonesia Market news index: https://www.cnbcindonesia.com/market/indeks/5 (robots.txt allows crawling; headlines only, non-commercial coursework)
-- Wilie et al. (2020). *IndoNLU: Benchmark and Resources for Evaluating Indonesian Natural Language Understanding.* AACL.
+- CNBC Indonesia Market news index: https://www.cnbcindonesia.com/market/indeks/5
+- Wilie et al. (2020). *IndoNLU: Benchmark and Resources for Evaluating Indonesian Natural Language Understanding.* AACL. (IndoBERT)
 - Koto et al. (2020). *IndoLEM and IndoBERT: A Benchmark Dataset and Pre-trained Language Model for Indonesian NLP.* COLING.
 - Araci (2019). *FinBERT: Financial Sentiment Analysis with Pre-trained Language Models.* arXiv:1908.10063.
 - Malo et al. (2014). *Good Debt or Bad Debt: Detecting Semantic Orientations in Economic Texts.* JASIST.
