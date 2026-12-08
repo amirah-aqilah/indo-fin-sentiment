@@ -75,8 +75,7 @@ def train(args) -> dict:
     train_df = pd.read_csv(args.train)
     val_df = pd.read_csv(args.val)
     if args.train_frac < 1.0:
-        train_df = (train_df.groupby("label", group_keys=False)
-                    .apply(lambda g: g.sample(frac=args.train_frac, random_state=args.seed)))
+        train_df = train_df.groupby("label").sample(frac=args.train_frac, random_state=args.seed)
     print(f"device={device}  train={len(train_df)}  val={len(val_df)}  model={args.model_name}")
 
     tok = AutoTokenizer.from_pretrained(args.model_name)
