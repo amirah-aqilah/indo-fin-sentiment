@@ -1,0 +1,101 @@
+article_id,headline,label,pred_tfidf_logreg,pred_indobert_ft
+770872,"IHSG Sesi I Parkir di Zona Merah, Turun 0,5% ke Level 6.263",negative,negative,negative
+771650,"26 Saham Gocap Longsor, Bos BEI Buka Suara",negative,negative,negative
+771838,"Rupiah Berhasil Menguat, Dolar AS Parkir di Level Rp17.960",positive,positive,positive
+772219,"Perkuat Pasar, BEI Buka Lebar Akses Pendanaan Lewat Bursa",neutral,neutral,neutral
+772289,"Rosan Ungkap Rencana Danantara Beli Saham BEI, Porsinya 5%-10%",neutral,neutral,neutral
+772439,"Banjir Sentimen, Rupiah Melemah & IHSG Anjlok ke Level 6.000-an",negative,negative,negative
+772742,"Rupiah Dibuka Menguat, Dolar AS Turun ke Rp17.925",positive,positive,positive
+772911,"Dicoret MSCI & FTSE, GOTO Ungkap Biang Kerok Gejolak Saham",negative,neutral,negative
+773041,Aturan Terbaru Saldo Minimum Bank Mandiri-BRI-BNI Berlaku Oktober 2026,neutral,neutral,neutral
+773286,Waspada! Rupiah Terus Keok Lawan Dolar AS Mulai Buat Harga Barang Naik,negative,negative,negative
+773348,"Investor Singapura Borong Rp40,6 M Saham TGUK, Jadi Pengendali Baru",neutral,positive,positive
+773718,"Masuk Ke Bisnis Otomotif, INPS Caplok 90% Saham Tri Satria Indah Motor",neutral,neutral,neutral
+773808,Nama Franky Widjaja Muncul di KETR Usai Diakuisisi Sinar Mas,neutral,neutral,neutral
+774042,Harga Minyak Naik - Batu Bara Dekati Level Tertinggi 4 Bulan,positive,negative,negative
+774122,Emiten Konstruksi RI Ini Akuisisi Saham Global Pacific Indonesia,neutral,positive,neutral
+774126,"Rupiah Menguat Tipis, Nilai Tukar Dolar AS Turun ke Rp17.875",positive,positive,positive
+774399,OJK Cabut Izin Usaha Perusahaan Modal Ventura di Kawasan SCBD,neutral,neutral,neutral
+774427,Kinerja Asuransi & Strategi Menjangkau Pasar Baru,neutral,neutral,neutral
+774709,Pelaku Pasar Tanggapi Volatilitas Rupiah - Reshuffle Kabinet,negative,negative,neutral
+775709,"Harga Minyak Naik, Emiten Migas Incar Akuisisi Aset di Malaysia",neutral,negative,neutral
+775826,"Layanan Digital BTN Hingga Kuartal III Naik 46% Senilai Rp 103,5 T",positive,positive,positive
+775959,Investor Berebut! Pemerintah Kantongi Rp35 T dari Lelang Surat Utang,positive,neutral,positive
+776004,"IHSG Melesat 1%, Ini Penyebabnya",positive,positive,positive
+776428,"Akhir Sesi I, IHSG Ditutup Anjlok 2,16%",negative,negative,negative
+776607,"Bisnis Hilirisasi Antam (ANTM) Melesat, Ini Buktinya",positive,neutral,positive
+776647,ITMG Dirikan Anak Usaha Baru di Bisnis Mineral,neutral,neutral,neutral
+776750,"Ada yang Naik 300%, BEI Gembok 3 Saham Ini",neutral,negative,negative
+777196,Golden Agri hingga Wilmar Angkat Bicara soal Kebakaran Lahan di RI,neutral,neutral,neutral
+777293,"BCA Mau Buyback 19-21 Oktober, Karyawan Dilarang Jual-Beli Saham",positive,neutral,neutral
+777310,"IHSG Anjlok 11,57%, 10 Saham Ini Dibuang Asing",negative,negative,negative
+777326,"Breaking, IHSG Anjlok 4% Lebih Balik ke Level 4.900",negative,negative,negative
+777375,"Direktur Borong 1,1 Juta Saham BBRI di Harga Rp2.700",neutral,positive,positive
+777744,"Pengendali WIFI Lego Hampir Setengah Kepemilikan Sahamnya, Raup Rp4 T",neutral,neutral,positive
+777755,"Petinggi Chandra Asri (TPIA) Raymond Borong 1 Juta Saham, Rp 1,2 M",neutral,positive,positive
+777777,Harga Minyak Turun - Harga Batu Bara Rekor Tertinggi 3 Tahun,positive,negative,negative
+777871,"Rupiah Menguat, Nilai Tukar Dolar AS Turun ke 17.980",negative,positive,positive
+778090,"Bursa RI Terancam Turun ke Standalone Market, Ini Saran DEN ke Prabowo",negative,negative,negative
+778144,Era Graharealty Resmi Hengkang dari BEI,negative,negative,neutral
+778537,Harga Minyak Brent Dekati USD 110 Hingga Harga Emas Tertekan,negative,negative,negative
+778590,Danantara Targetkan RI Kantongi Rp270 T Investasi di NAF 2026,positive,neutral,neutral
+778677,Sovereign Wealth Fund Terbesar Dunia Boncos US$30 Miliar,negative,negative,positive
+778804,Fadli Zon Buka Suara Soal IHSG Anjlok: Harus Ada Reformasi!,negative,negative,neutral
+778899,Ini Alasan Dolar AS Begitu Perkasa Sampai Tembus Rp18.000,neutral,negative,negative
+778909,"Airlangga Buka Suara soal MSCI, Soroti Free Float 15% & Demutualisasi",negative,neutral,neutral
+779311,"IHSG Parkir di Akhir Pekan, 10 Saham Ini Diborong Asing",positive,positive,negative
+779515,Bos BI Ungkap Penyebab Neraca Pembayaran RI Tekor Besar-Rupiah Keok,neutral,neutral,negative
+780395,Mandiri (BMRI) Jual Saham Inhealth ke IFG Life Senilai Rp570 Miliar,negative,neutral,neutral
+780476,"PGAS Teken Kontrak Penjualan LNG Rp28,11 Triliun, Pasokan Mulai 2029",positive,neutral,neutral
+780612,"Breaking! IHSG Anjlok 3%, Saham BCA Turun 5%, Ini Penyebabnya",negative,negative,negative
+780670,"Hashim Warning Dolar Bisa Tembus Rp21.000, Bos BI Buka Suara",negative,negative,negative
+780708,"Rupiah Sudah Terdepresiasi Nyaris 8%, Bos BI Ungkap Biang Keroknya",negative,neutral,negative
+780811,"Anak Usaha DEWA Kantongi Kredit Rp149 M dari Bank Mega, Buat Apa?",negative,neutral,neutral
+781003,"Berhari-hari Lesu Efek MSCI, IHSG Anjlok ke Level 5.000-an",negative,negative,negative
+781774,"IHSG Dibuka Menguat 0,58% ke Level 5.126",positive,positive,positive
+781865,"Perang Arab Kian Panas, Laba Saudi Aramco Meroket 34,6% di Kuartal-III",positive,positive,positive
+782117,"Raksasa Hiburan Menyerah, Disney PHK Ribuan Karyawan",negative,neutral,neutral
+782147,"Aliran Modal Asing Masuk Rp126 Triliun, SBN & SRBI Jadi ""Primadona""",positive,neutral,positive
+782725,"Danantara Bakal Investasi Jumbo, Garap Alutsista hingga Mobil Nasional",neutral,neutral,neutral
+782893,"17 Asuransi & Dapen Masuk Radar Pengawasan Khusus OJK, Ada Apa?",negative,neutral,neutral
+783514,"Dirut hingga Komisaris Utama VTNY Kompak Mundur, Ada Apa?",negative,neutral,neutral
+783725,"Bursa Asia Kompak Menguat, Kospi Korea Selatan Melonjak 5%",positive,positive,positive
+783935,"IHSG Berakhir di Zona Hijau, Menguat 1,02% ke 5.125,73",positive,positive,negative
+783996,Kilau Bisnis Emas Prilly Latuconsina Yang Stylish & Terjangkau,neutral,neutral,neutral
+784379,"Resmi Meluncur, Danareksa Investment Kelola AUM Jumbo Rp172 T",neutral,neutral,positive
+784471,"IHSG Ditutup turun 0,21%, Asing Lepas 10 Saham Ini",negative,negative,negative
+784512,"MSCI dan Isu Politik Tak Ganggu Pasar Saham, IHSG Dibuka Naik 0,09%",positive,negative,negative
+784690,"Saham BUMN Masuk HSC, BEI Serahkan Mekanisme ke Masing-Masing Emiten",neutral,negative,neutral
+785557,Langkah Vantage Markets Perkuat Bursa Komoditas Yang Terpercaya,positive,neutral,neutral
+785591,"FTSE Russel Coret 14 Saham RI, Tapi Pertahankan Status Pasar Modal RI",negative,negative,neutral
+785793,"OJK Bongkar Fakta, Anak Muda Paling Banyak Nunggak Cicilan Pinjol",neutral,negative,negative
+785820,Rupiah Dibuka ke Rp18.250 per Dolar AS Pagi Ini,neutral,negative,neutral
+785903,"Akhir Sesi I, IHSG Parkir Menguat 0,39% ke 5.341",positive,positive,positive
+786430,"Ada Lebih dari 5 Perusahaan Antre IPO, Ini Bocoran dari BRI Danareksa",neutral,neutral,neutral
+786465,"IHSG Anjlok 1%, Asing Malah Serok 10 Saham Ini",negative,negative,negative
+786487,"Bursa Asia Dibuka Variatif, Investor Pantau IPO Raksasa AI Anthropic",positive,neutral,neutral
+786663,"Bos BI Ungkap Momen Tekanan Besar Rupiah Bukan Saat Ini, Sudah Lewat!",positive,neutral,negative
+787209,Valbury Bahas Arah Industri dan Inovasi Trading Menuju 2027,neutral,neutral,neutral
+787723,Prabowo Serahkan 2 Nama Calon Wapres Pengganti Gibran ke MPR RI,neutral,neutral,neutral
+788033,"Tumbuh Berkelanjutan, Jamkrindo Jadi Perusahaan Jaminan Kredit Terbaik",positive,positive,positive
+788354,"Rupiah Melemah, Dolar AS Tembus Rp18.300 Siang Ini",negative,negative,negative
+788608,Terungkap! Alasan Low Tuck Kwong Tak Lagi Pimpin Bayan (BYAN),neutral,neutral,neutral
+788852,"Danantara Bongkar Modus Anak Usaha BUMN, 600 Perusahaan Ditutup!",negative,neutral,neutral
+789253,"Prabowo Minta Bankir ke Lapangan, OJK: Sejalan Perluasan Kredit Daerah",neutral,neutral,neutral
+789255,"3 Orang Ditahan di Kasus Goreng Saham DSSA, Ini Kata OJK",negative,negative,negative
+789540,"Cari Dana Rp10 T, Pemerintah RI Lelang 8 Sukuk Besok",negative,neutral,neutral
+789829,"PLN Gabungkan 2 Anak Usaha, Ini Alasannya",neutral,neutral,neutral
+789905,"Bursa Asia Menguat di Awal Desember, Pasar Masih Dibayangi Saham AI",positive,positive,positive
+790459,"Meski IHSG Turun 0,24% di Sesi I, Tapi Asing Borong 10 Saham Ini",positive,negative,positive
+790581,"BSI Kucurkan Pembiayaan Program Perumahan Rp1,65 T ke Pelaku UMKM",neutral,neutral,neutral
+790694,Rupiah Dibuka di Rp18.390 per Dolar AS,negative,neutral,neutral
+790803,"Akhiri Sesi I, IHSG Melemah 0,08% ke Level 5.429,97",negative,negative,negative
+790832,"Dana Asing Kabur Rp 211,10 M di Sesi I, 10 Saham Ini Dilepas",negative,negative,negative
+791054,"Jelang Akhir Pekan, IHSG Dibuka Menguat 0,21% ke Level 5.424",positive,positive,positive
+791068,IHSG Dibuka di Zona Hijau & Rupiah Menguat ke Rp 18.380 per USD,positive,positive,positive
+791187,"Bunga Kredit Bank Mulai Naik, Bank Kecil Menengah Paling Tinggi",negative,negative,positive
+791698,"Bos BEI Pede Bursa RI Bersaing di Asia, Fundamental Kuat Valuasi Murah",positive,neutral,positive
+791723,"BEI Bongkar Transaksi Saham BSML, 21 Investor Terlibat",negative,positive,neutral
+792027,"OJK Denda Rp2,61 T ke 1.070 Pihak di Pasar Modal hingga November 2026",negative,negative,negative
+792069,"OJK: Ada 32 Aksi Korporasi Tertunda, Nilainya Tembus Rp40,75 Triliun",negative,neutral,negative
+792171,"BI Buka-bukaan, Ada Modal Asing US$14,13 Miliar Masuk RI",neutral,neutral,neutral

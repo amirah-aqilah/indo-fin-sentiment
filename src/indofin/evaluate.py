@@ -19,6 +19,7 @@ import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+import numpy as np
 import pandas as pd
 from matplotlib.patches import Patch
 from sklearn.metrics import accuracy_score, confusion_matrix, f1_score
@@ -37,21 +38,53 @@ def metrics_row(name, y_true, y_pred) -> dict:
             **{f"f1_{l}": f for l, f in zip(LABELS, f1s)}}
 
 
-def plot_bars(metrics: pd.DataFrame, path) -> None:
+def plot_bars(metrics: pd.DataFrame, path, ci: dict | None = None, ceiling: float | None = None) -> None:
     m = metrics.sort_values("macro_f1")
     color = {"tfidf_logreg": "#9aa5b1", "indobert_ft": "#2b6cb0"}
-    fig, ax = plt.subplots(figsize=(7, 2.6))
+    fig, ax = plt.subplots(figsize=(7.5, 3.5))
     ax.barh([NICE[n] for n in m.model], m.macro_f1, color=[color[n] for n in m.model])
-    for y, v in enumerate(m.macro_f1):
-        ax.text(v + 0.01, y, f"{v:.3f}", va="center", fontsize=9)
+    for y, (n, v) in enumerate(zip(m.model, m.macro_f1)):
+        if ci and n in ci:
+            lo, hi = ci[n]
+            ax.errorbar(v, y, xerr=[[v - lo], [hi - v]], color="black", capsize=4, lw=1)
+            ax.text(hi + 0.015, y, f"{v:.3f}", va="center", fontsize=9)
+        else:
+            ax.text(v + 0.01, y, f"{v:.3f}", va="center", fontsize=9)
+    handles = [Patch(color="#9aa5b1", label="baseline"), Patch(color="#2b6cb0", label="IndoBERT")]
+    if ceiling is not None:
+        ax.axvline(ceiling, ls="--", color="#c9a227", lw=1.5)
+        from matplotlib.lines import Line2D
+        handles.append(Line2D([], [], ls="--", color="#c9a227", label=f"AI training labels vs mine ({ceiling:.2f})"))
     ax.set_xlim(0, 1.1)
     ax.set_xlabel("macro-F1 on 100 hand-labeled test headlines")
     ax.set_title("Model comparison")
-    ax.legend(handles=[Patch(color="#9aa5b1", label="baseline"), Patch(color="#2b6cb0", label="our model")],
-              loc="lower right", fontsize=8)
+    ax.legend(handles=handles, loc="upper center", bbox_to_anchor=(0.5, -0.3), ncol=3, fontsize=8, frameon=False)
+    if ci:
+        ax.set_title("Model comparison (error bars: 95% bootstrap CI)")
     fig.tight_layout()
     fig.savefig(path, dpi=150)
     plt.close(fig)
+
+
+def bootstrap(test, preds: dict, n: int = 5000, seed: int = 0) -> dict:
+    """95% bootstrap CIs for macro-F1 (test set is only 100 headlines, so this matters)."""
+    rng = np.random.default_rng(seed)
+    y = test.label.to_numpy()
+    P = {k: np.asarray(v) for k, v in preds.items()}
+    draws = {k: [] for k in P}
+    diff = []
+    for _ in range(n):
+        i = rng.integers(0, len(y), len(y))
+        s = {k: f1_score(y[i], p[i], labels=LABELS, average="macro") for k, p in P.items()}
+        for k in P:
+            draws[k].append(s[k])
+        if "indobert_ft" in s and "tfidf_logreg" in s:
+            diff.append(s["indobert_ft"] - s["tfidf_logreg"])
+    out = {k: [round(float(x), 4) for x in np.percentile(v, [2.5, 97.5])] for k, v in draws.items()}
+    if diff:
+        out["diff_indobert_minus_tfidf"] = [round(float(x), 4) for x in np.percentile(diff, [2.5, 97.5])]
+        out["p_indobert_better"] = round(float(np.mean(np.array(diff) > 0)), 3)
+    return out
 
 
 def plot_confusions(test, preds: dict, path) -> None:
@@ -125,7 +158,14 @@ def main() -> None:
         err.to_csv(RESULTS / "errors_indobert_ft.csv", index=False)
         print(f"\n{len(err)} IndoBERT errors -> results/errors_indobert_ft.csv")
 
-    plot_bars(metrics, FIGURES / "model_comparison.png")
+    ci = bootstrap(test, preds)
+    (RESULTS / "bootstrap_ci.json").write_text(json.dumps(ci, indent=2))
+    print("\n95% bootstrap CIs (macro-F1):", json.dumps(ci))
+    ceiling = None
+    if "ai_label" in test.columns and test.ai_label.notna().all():
+        ceiling = f1_score(test.label, test.ai_label, labels=LABELS, average="macro")
+        print(f"AI training labels vs human labels, macro-F1: {ceiling:.3f}")
+    plot_bars(metrics, FIGURES / "model_comparison.png", ci, ceiling)
     plot_confusions(test, preds, FIGURES / "confusion_matrices.png")
     plot_training(FIGURES / "training_curves.png")
     print(f"figures -> {FIGURES}")

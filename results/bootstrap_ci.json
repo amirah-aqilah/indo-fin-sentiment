@@ -1,0 +1,15 @@
+{
+  "tfidf_logreg": [
+    0.5164,
+    0.7087
+  ],
+  "indobert_ft": [
+    0.532,
+    0.7176
+  ],
+  "diff_indobert_minus_tfidf": [
+    -0.0831,
+    0.1053
+  ],
+  "p_indobert_better": 0.613
+}
