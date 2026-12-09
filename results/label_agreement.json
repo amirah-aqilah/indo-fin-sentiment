@@ -1,0 +1,10 @@
+{
+  "n": 100,
+  "agreement": 0.74,
+  "cohen_kappa": 0.6097,
+  "human_label_counts": {
+    "negative": 39,
+    "neutral": 32,
+    "positive": 29
+  }
+}
