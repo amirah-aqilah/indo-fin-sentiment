@@ -1,3 +1,3 @@
 model,accuracy,macro_f1,f1_negative,f1_neutral,f1_positive
-indobert_ft,0.63,0.632,0.6197,0.6216,0.6545
-tfidf_logreg,0.62,0.6182,0.6757,0.5789,0.6
+indobert_ft,0.64,0.6429,0.6286,0.6216,0.6786
+tfidf_logreg,0.63,0.6304,0.6849,0.5789,0.6275
