@@ -26,3 +26,11 @@ Raw notes on how coding agents were used, for the report's "use of coding agents
 
 **My notes / impressions**
 - (fill in)
+
+## Session 2 — Dec 8–9, Claude (Opus 5.5)
+
+- Scraped 3,198 headlines through the desktop app's browser (the sandbox couldn't reach CNBC), after confirming the parser on the live page.
+- Labeled 2,000 headlines in 8 batches of 250. Re-scoped to the submitted proposal: 350 train / 50 val (AI labels) + 100 test that I labeled blind in a click-through page the agent built.
+- The agent can't type into Terminal, so I ran `bash run.sh` on my Mac (training on MPS: about 40 s).
+- Second run failed with "No module named indofin" (likely the macOS hidden flag on the .pth file in an iCloud-synced folder). Fixed by setting PYTHONPATH in run.sh.
+- Agent added bootstrap CIs and the AI-label ceiling after seeing the gap between models was small, then checked report claims against the data ("boncos" appears 0 times in train; 21 of 37 IndoBERT errors are on headlines where AI and human labels disagree).
