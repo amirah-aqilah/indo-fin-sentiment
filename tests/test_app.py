@@ -35,3 +35,17 @@ def test_combined_filters(monkeypatch, tmp_path):
     count, rows = app.explore("Both wrong", "ihsg", "positive")
     assert count == "1 of 3 headlines"
     assert rows.Headline.tolist() == ["IHSG naik"]
+
+
+def test_comparison_order_and_units(monkeypatch, tmp_path):
+    monkeypatch.setattr(app, "RESULTS", tmp_path)
+    (tmp_path / "metrics.csv").write_text(
+        "model,accuracy,macro_f1,f1_negative,f1_neutral,f1_positive\n"
+        "tfidf_logreg,.63,.6304,.68,.58,.63\n"
+        "indobert_ft,.64,.6429,.63,.62,.68\n"
+    )
+    html = app.summary()
+    assert html.index("IndoBERT") < html.index("TF-IDF")
+    assert "<td>0.643</td><td>0.630</td>" in html
+    assert "<td>64.0%</td><td>63.0%</td>" in html
+    assert html.count('scope="row"') == 5
