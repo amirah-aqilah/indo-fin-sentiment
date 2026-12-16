@@ -1,29 +1,27 @@
-"""Gradio demo.
-
-    uv run python -m indofin.app        # then open http://127.0.0.1:7860
-
-Tab 1: type a headline, see what each model predicts.
-Tab 2: test-set results and figures.
-"""
+"""Run the IndoFin dashboard with uv run python -m indofin.app."""
 
 from __future__ import annotations
 
+import argparse
+import json
+import logging
 from functools import lru_cache
+from pathlib import Path
+from threading import Lock
 
 import gradio as gr
 import pandas as pd
+from fastapi import FastAPI, HTTPException
+from fastapi.responses import HTMLResponse
+from pydantic import BaseModel, Field
+from sklearn.metrics import confusion_matrix, precision_recall_fscore_support
 
 from indofin.baselines import TFIDF_PATH
-from indofin.config import FIGURES, FINETUNED, LABELS, RESULTS
+from indofin.config import DATA, FINETUNED, LABELS, RESULTS
 
-EXAMPLES = [
-    "Meski IHSG Merah, Investor Asing Malah Borong 10 Saham Ini",
-    "Duit Asing Keluar Rp71,24 M, Saham Bank-Tambang Banyak Dilepas",
-    "BEI Buka Loker untuk Fresh Graduate, Simak Syarat dan Cara Daftarnya",
-    "Laba Bank Jumbo Melonjak, Saham Perbankan Diburu Investor",
-    "Rupiah Loyo, Tembus Rp16.500 per Dolar AS",
-    "OJK Cabut Izin Usaha Perusahaan Asuransi Ini",
-]
+WEB = Path(__file__).parent / "web"
+MODELS = {"indobert_ft": "IndoBERT", "tfidf_logreg": "TF-IDF + LR"}
+INFERENCE_LOCK = Lock()
 
 
 @lru_cache(maxsize=1)
@@ -35,56 +33,148 @@ def indobert():
 @lru_cache(maxsize=1)
 def tfidf():
     import joblib
-    return joblib.load(TFIDF_PATH) if TFIDF_PATH.exists() else None
+    return joblib.load(TFIDF_PATH)
 
 
-def classify(text: str):
-    text = (text or "").strip()
+def available():
+    return {
+        "indobert_ft": (FINETUNED / "config.json").is_file()
+        and any((FINETUNED / name).is_file() for name in ("model.safetensors", "pytorch_model.bin")),
+        "tfidf_logreg": TFIDF_PATH.is_file(),
+    }
+
+
+def classify(text: str) -> dict:
+    text = text.strip()
     if not text:
-        return {}, pd.DataFrame()
-    rows, probs = [], {}
-    if FINETUNED.exists():
-        p = indobert().predict_proba([text])[0]
-        probs = {lab: float(v) for lab, v in zip(LABELS, p)}
-        rows.append({"model": "IndoBERT fine-tuned (ours)", "prediction": max(probs, key=probs.get)})
-    if tfidf() is not None:
-        rows.append({"model": "TF-IDF + LR (baseline)", "prediction": tfidf().predict([text])[0]})
-    return probs, pd.DataFrame(rows)
+        raise ValueError("Enter a headline or select an example.")
+    output = {}
+    with INFERENCE_LOCK:
+        for key, ready in available().items():
+            if not ready:
+                continue
+            try:
+                model = indobert() if key == "indobert_ft" else tfidf()
+                labels = LABELS if key == "indobert_ft" else model.classes_
+                scores = dict(zip(labels, model.predict_proba([text])[0]))
+                output[key] = {label: float(scores[label]) for label in LABELS}
+            except (OSError, ValueError, RuntimeError, KeyError, ImportError, AttributeError):
+                logging.exception("Prediction failed for %s", key)
+    return output
 
 
-def _img(name):
-    p = FIGURES / name
-    return str(p) if p.exists() else None
+def model_stats(data, key):
+    gold, pred = data.label, data[f"pred_{key}"]
+    precision, recall, f1, _ = precision_recall_fscore_support(
+        gold, pred, labels=LABELS, zero_division=0
+    )
+    return {
+        "name": MODELS[key], "key": key, "correct": int((gold == pred).sum()),
+        "macro": float(f1.mean()), "f1": f1.tolist(), "precision": precision.tolist(),
+        "recall": recall.tolist(), "matrix": confusion_matrix(gold, pred, labels=LABELS).tolist(),
+    }
 
 
-def _metrics():
-    p = RESULTS / "metrics.csv"
-    return pd.read_csv(p) if p.exists() else pd.DataFrame({"note": ["run indofin.evaluate first"]})
+def read_json(path):
+    return json.loads(path.read_text(encoding="utf-8")) if path.is_file() else None
 
 
-def build_app() -> gr.Blocks:
-    with gr.Blocks(title="Sentimen Berita Keuangan") as demo:
-        gr.Markdown("# Sentimen Berita Keuangan Indonesia\n"
-                    "IndoBERT fine-tuned on CNBC Indonesia market headlines.")
-        with gr.Tab("Try a headline"):
-            inp = gr.Textbox(label="Headline (Bahasa Indonesia)", lines=2)
-            btn = gr.Button("Classify", variant="primary")
-            with gr.Row():
-                probs = gr.Label(label="IndoBERT confidence", num_top_classes=3)
-                table = gr.Dataframe(label="Model predictions")
-            gr.Examples(EXAMPLES, inputs=inp)
-            btn.click(classify, inp, [probs, table])
-            inp.submit(classify, inp, [probs, table])
-        with gr.Tab("Results"):
-            gr.Dataframe(_metrics(), label="Test set metrics")
-            gr.Image(_img("model_comparison.png"), label="Model comparison")
-            gr.Image(_img("confusion_matrices.png"), label="Confusion matrices")
-            gr.Image(_img("training_curves.png"), label="Training curves")
-    return demo
+def dashboard_data():
+    """Use one set of saved predictions for the scores, charts and individual rows."""
+    splits = DATA / "splits"
+    sizes = {s: len(pd.read_csv(splits / f"{s}.csv")) for s in ("train", "val")
+             if (splits / f"{s}.csv").is_file()}
+    history = FINETUNED / "history.json"
+    result = {
+        "live": available(), "labels": LABELS, "names": MODELS, "sizes": sizes,
+        "history": read_json(history if history.exists() else RESULTS / "training_history.json"),
+        "rows": [], "models": [], "interval": None,
+    }
+    path = RESULTS / "test_predictions.csv"
+    if not path.is_file():
+        return result
+    data = pd.read_csv(path)
+    if data.empty:
+        return result
+    if (splits / "test.csv").is_file():
+        test = pd.read_csv(splits / "test.csv", usecols=["article_id", "published", "ai_label"])
+        data = data.merge(test, how="left", on="article_id", validate="one_to_one")
+    result["rows"] = json.loads(data.to_json(orient="records"))
+    result["models"] = [model_stats(data, key) for key in MODELS]
+    ci = read_json(RESULTS / "bootstrap_ci.json") or {}
+    result["interval"] = ci.get("diff_indobert_minus_tfidf")
+    return result
 
 
-def main() -> None:
-    build_app().launch()
+def export_scores(rows):
+    """Embed scores only when the local model reproduces every saved prediction."""
+    if not rows:
+        return
+    headlines = [row["headline"] for row in rows]
+    for key, ready in available().items():
+        if not ready:
+            continue
+        model = indobert() if key == "indobert_ft" else tfidf()
+        labels = LABELS if key == "indobert_ft" else model.classes_
+        for row, values in zip(rows, model.predict_proba(headlines), strict=True):
+            scores = dict(zip(labels, map(float, values)))
+            if max(scores, key=scores.get) != row[f"pred_{key}"]:
+                raise ValueError(f"{key} predictions changed. Run python -m indofin.evaluate first.")
+            row.setdefault("scores", {})[key] = scores
+
+
+def page(offline=False):
+    payload = dashboard_data()
+    if offline:
+        export_scores(payload["rows"])
+        payload["live"] = {}
+    # Escape '<' so a scraped headline cannot close the JSON script element.
+    data = json.dumps(payload, allow_nan=False).replace("<", "\\u003c")
+    template = (WEB / "index.html").read_text(encoding="utf-8")
+    return (template.replace("/*STYLE*/", (WEB / "style.css").read_text(encoding="utf-8"))
+            .replace("/*SCRIPT*/", (WEB / "dashboard.js").read_text(encoding="utf-8"))
+            .replace("/*DATA*/", data))
+
+
+class Headline(BaseModel):
+    text: str = Field(min_length=1, max_length=500)
+
+
+def build_app():
+    # The locked Gradio includes Server. Older Gradio releases use FastAPI directly.
+    server = getattr(gr, "Server", FastAPI)(title="IndoFin")
+
+    @server.get("/", response_class=HTMLResponse)
+    def home():
+        return HTMLResponse(page(), headers={"Cache-Control": "no-store"})
+
+    @server.post("/analyze")
+    def analyze(item: Headline):
+        if not item.text.strip():
+            raise HTTPException(422, "Enter a headline.")
+        scores = classify(item.text)
+        if not scores:
+            raise HTTPException(503, "No models available. Check the model files and restart.")
+        return scores
+
+    return server
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--export", type=Path, help="Write a self-contained HTML report and exit")
+    args = parser.parse_args()
+    if args.export:
+        html = page(offline=True)
+        with args.export.open("x", encoding="utf-8") as file:
+            file.write(html)
+        return
+    app = build_app()
+    if hasattr(app, "launch"):
+        app.launch(server_name="127.0.0.1", share=False, ssr_mode=False)
+    else:
+        import uvicorn
+        uvicorn.run(app, host="127.0.0.1", port=7860)
 
 
 if __name__ == "__main__":
