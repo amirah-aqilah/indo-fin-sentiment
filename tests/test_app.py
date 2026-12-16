@@ -12,7 +12,7 @@ def test_explorer(monkeypatch, tmp_path):
         "pred_indobert_ft": ["neutral", "negative", "neutral"],
         "pred_tfidf_logreg": ["neutral", "positive", "neutral"],
     }).to_csv(tmp_path / "test_predictions.csv", index=False)
-    assert [len(app.explore(v, "")[1]) for v in app.VIEWS] == [3, 1, 2, 1]
+    assert [len(app.explore(v, "")[1]) for v in app.VIEWS] == [3, 1, 2, 1, 1]
     assert app.explore("Models disagree", "rp16.")[1].Headline.tolist() == ["Rupiah Rp16.500"]
     assert app.explore("All headlines", ".")[0] == "1 of 3 headlines"
 
