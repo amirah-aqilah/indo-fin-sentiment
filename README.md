@@ -4,6 +4,16 @@ A sentiment classifier for **Indonesian financial news headlines** from CNBC Ind
 
 APAN 5910 Deep Learning final project, Fall 2026 · Amirah (aa5816)
 
+## Explore the dashboard
+
+Run `uv run python -m indofin.app` and open http://127.0.0.1:7860. A fresh checkout opens the saved test results without downloading model weights.
+
+- **Test results** compares accuracy, macro F1 and F1 by sentiment. Expand the charts for class scores, confusion matrices and training history.
+- **Explore predictions** filters all 100 headlines by keyword, human label, model error or disagreement. Try “Models disagree” to inspect the 25 cases where the predictions differ.
+- **Analyze a headline** shows class probabilities for each available model after training with `bash run.sh`. Restart the dashboard after training.
+
+IndoBERT classified 64 of 100 headlines correctly and TF-IDF classified 63. The bootstrap interval for the macro F1 difference includes zero, so this sample does not establish a clear winner.
+
 ## Why
 
 Most financial sentiment models (FinBERT, Financial PhraseBank) only work in English. A model for Indonesian market news would help an investor-relations team, like the one at OJK, track how the market is being talked about.
