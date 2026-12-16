@@ -1,51 +1,69 @@
+import json
+from types import SimpleNamespace
+
 import pandas as pd
+import pytest
+from bs4 import BeautifulSoup
+from fastapi.testclient import TestClient
 
 from indofin import app
 
 
-def test_explorer(monkeypatch, tmp_path):
-    monkeypatch.setattr(app, "RESULTS", tmp_path)
-    assert app.explore(app.VIEWS[0], "")[1].empty
-    pd.DataFrame({
-        "headline": ["IHSG naik", "Rupiah Rp16.500", "OJK"],
-        "label": ["positive", "negative", "neutral"],
-        "pred_indobert_ft": ["neutral", "negative", "neutral"],
-        "pred_tfidf_logreg": ["neutral", "positive", "neutral"],
-    }).to_csv(tmp_path / "test_predictions.csv", index=False)
-    assert [len(app.explore(v, "")[1]) for v in app.VIEWS] == [3, 1, 2, 1, 1]
-    assert app.explore("Models disagree", "rp16.")[1].Headline.tolist() == ["Rupiah Rp16.500"]
-    assert app.explore("All headlines", ".")[0] == "1 of 3 headlines"
-
-
-def test_missing_weights(monkeypatch, tmp_path):
+@pytest.fixture
+def offline(monkeypatch, tmp_path):
+    monkeypatch.setattr(app, "TFIDF_PATH", tmp_path / "baseline")
     monkeypatch.setattr(app, "FINETUNED", tmp_path)
-    monkeypatch.setattr(app, "tfidf", lambda: None)
-    assert "Enter a headline" in app.classify(" ")
-    assert "No trained models" in app.classify("IHSG naik")
-
-
-def test_combined_filters(monkeypatch, tmp_path):
     monkeypatch.setattr(app, "RESULTS", tmp_path)
+    monkeypatch.setattr(app, "DATA", tmp_path)
+    return TestClient(app.build_app())
+
+
+def test_missing_weights(offline):
+    assert offline.get("/").status_code == 200
+    for text in ["", "  ", "x"*501]:
+        assert offline.post("/analyze", json={"text": text}).status_code == 422
+    assert offline.post("/analyze", json={"text": "IHSG naik"}).status_code == 503
+    assert app.dashboard_data()["rows"] == []
+
+
+def test_model_probability_order(offline, monkeypatch):
+    app.TFIDF_PATH.touch()
+    model = SimpleNamespace(classes_=["neutral", "positive", "negative"],
+                            predict_proba=lambda texts: [[.1, .7, .2]])
+    monkeypatch.setattr(app, "tfidf", lambda: model)
+    response = offline.post("/analyze", json={"text": "IHSG naik"})
+    assert response.json() == {"tfidf_logreg": {"positive": .7, "negative": .2, "neutral": .1}}
+    with pytest.raises(ValueError, match="predictions changed"):
+        app.export_scores([{"headline": "IHSG naik", "pred_tfidf_logreg": "negative"}])
+
+
+def test_scraped_text_cannot_end_script(offline):
+    headline = "</script><script>alert(1)</script>"
     pd.DataFrame({
-        "headline": ["IHSG naik", "IHSG turun", "Bank naik"],
-        "label": ["positive", "negative", "positive"],
-        "pred_indobert_ft": ["neutral"] * 3,
-        "pred_tfidf_logreg": ["negative", "positive", "neutral"],
-    }).to_csv(tmp_path / "test_predictions.csv", index=False)
-    count, rows = app.explore("Both wrong", "ihsg", "positive")
-    assert count == "1 of 3 headlines"
-    assert rows.Headline.tolist() == ["IHSG naik"]
+        "article_id": [1], "headline": [headline], "label": ["negative"],
+        "pred_indobert_ft": ["neutral"], "pred_tfidf_logreg": ["negative"],
+    }).to_csv(app.RESULTS / "test_predictions.csv", index=False)
+    soup = BeautifulSoup(offline.get("/").text, "html.parser")
+    assert len(soup.find_all("script")) == 2
+    payload = json.loads(soup.find(id="data").string)
+    assert payload["rows"][0]["headline"] == headline
+    assert payload["models"][0]["matrix"][0][1] == 1
 
 
-def test_comparison_order_and_units(monkeypatch, tmp_path):
-    monkeypatch.setattr(app, "RESULTS", tmp_path)
-    (tmp_path / "metrics.csv").write_text(
-        "model,accuracy,macro_f1,f1_negative,f1_neutral,f1_positive\n"
-        "tfidf_logreg,.63,.6304,.68,.58,.63\n"
-        "indobert_ft,.64,.6429,.63,.62,.68\n"
-    )
-    html = app.summary()
-    assert html.index("IndoBERT") < html.index("TF-IDF")
-    assert "<td>0.643</td><td>0.630</td>" in html
-    assert "<td>64.0%</td><td>63.0%</td>" in html
-    assert html.count('scope="row"') == 5
+def test_charts_match_saved_evaluation():
+    data = app.dashboard_data()
+    metrics = pd.read_csv(app.RESULTS / "metrics.csv").set_index("model")
+    for model in data["models"]:
+        scores = metrics.loc[model["key"]]
+        assert model["macro"] == pytest.approx(scores.macro_f1, abs=.00005)
+        assert model["correct"] / len(data["rows"]) == pytest.approx(scores.accuracy, abs=.00005)
+        for i, label in enumerate(data["labels"]):
+            assert model["f1"][i] == pytest.approx(scores["f1_"+label], abs=.00005)
+            assert sum(model["matrix"][i]) == sum(r["label"] == label for r in data["rows"])
+
+
+def test_export_without_weights(offline):
+    soup = BeautifulSoup(app.page(offline=True), "html.parser")
+    assert not json.loads(soup.find(id="data").string)["live"]
+    assert not soup.select("script[src], link[rel=stylesheet]")
+    assert all(soup.find(id=a["href"][1:]) for a in soup.select("nav a"))

@@ -6,13 +6,22 @@ APAN 5910 Deep Learning final project, Fall 2026 · Amirah (aa5816)
 
 ## Explore the dashboard
 
-Run `uv run python -m indofin.app` and open http://127.0.0.1:7860. A fresh checkout opens the saved test results without downloading model weights.
+Run `uv run python -m indofin.app` and open http://127.0.0.1:7860. The page uses saved test predictions even when the model files are missing.
 
-- **Test results** compares accuracy, macro F1 and F1 by sentiment. Expand the charts for class scores, confusion matrices and training history.
-- **Explore predictions** filters all 100 headlines by keyword, human label, model error or disagreement. Try “Models disagree” to inspect the 25 cases where the predictions differ.
-- **Analyze a headline** shows class probabilities for each available model after training with `bash run.sh`. Restart the dashboard after training.
+- **Overview** compares F1, precision and recall by sentiment. Select a headline below the chart to see where the models disagree.
+- **Headlines** filters the 100 test cases by keyword, human label or model error. Export the filtered rows as CSV.
+- **Analyze** scores new Indonesian headlines with locally trained models. On a fresh checkout, **Examples** shows saved predictions until you run `bash run.sh` and restart the app. Model weights stay out of Git.
+- **Method** shows labeling, training and validation results. Select a cell in either confusion matrix to inspect its headlines.
 
-IndoBERT classified 64 of 100 headlines correctly and TF-IDF classified 63. The bootstrap interval for the macro F1 difference includes zero, so this sample does not establish a clear winner.
+### Findings
+
+IndoBERT got 64 of 100 headlines right, compared with 63 for TF-IDF and logistic regression. The 95% paired bootstrap interval for the macro F1 difference spans zero (−0.084 to 0.104). This sample does not establish a clear winner.
+
+The two models disagree on 25 headlines. Try searching for “Meski IHSG Turun” to see how a falling index and foreign buying occur in the same headline. Then search for “boncos”, an informal term for a loss. IndoBERT predicted positive while the baseline and human label were negative. This is an error example, not proof of why it happened.
+
+### Offline presentation
+
+Run `uv run python -m indofin.app --export IndoFin.html` to create a self-contained report. Choose an unused filename. The report includes probabilities for the test headlines when local models reproduce the saved predictions. It does not include model weights or require a server. Use the local app to classify new text.
 
 ## Why
 
@@ -54,7 +63,7 @@ uv run python -m indofin.evaluate            # metrics + figures in results/
 uv run python -m indofin.app                 # demo
 ```
 
-Tests (offline): `uv run pytest`
+Python tests use `uv run pytest`. Run the filter tests with `node --test tests/dashboard.test.js` (Node 18 or later).
 
 ## Files
 
@@ -66,7 +75,8 @@ src/indofin/
   train.py       IndoBERT fine-tuning (PyTorch)
   predict.py     run a trained model on new text
   evaluate.py    macro-F1, accuracy, confusion matrices, figures
-  app.py         Gradio demo
+  app.py         dashboard server, local predictions and HTML export
+  web/           dashboard layout, charts and filters
 docs/            labeling guidelines, coding-agent log
 results/         metrics and figures
 ```

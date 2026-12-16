@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>IndoFin | Indonesian market sentiment</title>
+  <link rel="icon" href="data:,">
+  <style>/*STYLE*/</style>
+</head>
+<body>
+<header>
+  <div class="wrap mast">
+    <a class="brand" href="#overview" aria-label="IndoFin overview">
+      <svg viewBox="0 0 34 32" aria-hidden="true">
+        <path fill="#91b7ff" d="M0 28 8 14h7L7 28Z"/><path fill="#5286ff" d="M10 28 24 4h7L17 28Z"/>
+        <path fill="#fff" d="M20 28 30 11l4 7-6 10Z"/>
+      </svg>IndoFin
+    </a>
+    <nav aria-label="Dashboard">
+      <a href="#overview">Overview</a><a href="#headlines">Headlines</a>
+      <a href="#analyze">Analyze</a><a href="#method">Method</a>
+    </nav>
+    <span class="byline">Amirah Hadi Aqilah</span>
+  </div>
+</header>
+<main class="wrap">
+  <div id="overview" class="screen">
+    <div class="intro">
+      <div><h1>Indonesian market sentiment</h1><p id="source"></p></div>
+      <button class="btn export">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>
+        Export CSV
+      </button>
+    </div>
+    <div id="results">
+      <section class="panel summary">
+        <div class="plot">
+          <div class="row">
+            <h2>Scores by sentiment</h2>
+            <div class="switch" role="group" aria-label="Score">
+              <button data-metric="f1" aria-pressed="true">F1</button>
+              <button data-metric="precision" aria-pressed="false">Precision</button>
+              <button data-metric="recall" aria-pressed="false">Recall</button>
+            </div>
+          </div>
+          <div class="legend"><span>IndoBERT</span><span>TF-IDF + LR</span></div>
+          <div id="chart" aria-live="polite"></div>
+          <p id="definition" class="caption"></p>
+        </div>
+        <div class="overall">
+          <h2>Overall performance</h2>
+          <div id="scoreboard"></div>
+          <div id="finding"></div>
+        </div>
+      </section>
+      <section class="panel review">
+        <div class="row">
+          <h2>Where the models disagree</h2>
+          <button id="disagree" class="link"></button>
+        </div>
+        <div id="examples"></div>
+      </section>
+    </div>
+  </div>
+  <div id="headlines" class="screen" hidden>
+    <div class="intro">
+      <div><h1>Test headlines</h1><p>Compare each prediction with the human label. Select a headline for details.</p></div>
+      <button class="btn export">Export filtered CSV</button>
+    </div>
+    <section class="panel">
+      <div class="filters">
+        <label>Search<input id="query" type="search" placeholder="Find IHSG, rupiah, OJK…" autocomplete="off"></label>
+        <label>Show<select id="view">
+          <option value="all">All headlines</option><option value="diff">Models disagree</option>
+          <option value="bert">IndoBERT errors</option><option value="base">Baseline errors</option>
+          <option value="wrong">Both wrong</option><option value="right">Both correct</option>
+        </select></label>
+        <label>Human label<select id="sentiment">
+          <option value="">All labels</option><option value="negative">Negative</option>
+          <option value="neutral">Neutral</option><option value="positive">Positive</option>
+        </select></label>
+        <button id="clear" class="link">Reset</button>
+      </div>
+      <div class="count" id="count" role="status"></div>
+      <div id="list"></div>
+      <div class="row pager">
+        <button class="btn" id="back">Previous</button><span id="page"></span><button class="btn" id="next">Next</button>
+      </div>
+    </section>
+  </div>
+  <div id="analyze" class="screen" hidden>
+    <div class="intro"><div><h1>Analyze a headline</h1>
+      <p>Would an investor read this as good news, bad news or neither?</p></div></div>
+    <div class="panel workbench">
+      <div>
+        <form id="predict">
+          <label for="headline">Headline in Bahasa Indonesia</label>
+          <textarea id="headline" rows="4" maxlength="500" required placeholder="Enter a financial headline"></textarea>
+          <div class="row"><button class="btn primary" id="run">Analyze headline</button>
+            <button class="link" type="button" id="erase">Clear</button></div>
+        </form>
+        <h2 id="sample-heading">Try a test headline</h2>
+        <div id="samples"></div>
+      </div>
+      <div>
+        <h2 id="mode">Model predictions</h2>
+        <div id="output" role="status"></div>
+      </div>
+    </div>
+  </div>
+  <div id="method" class="screen" hidden>
+    <div class="intro"><div><h1>Data and method</h1>
+      <p>Does fine-tuning IndoBERT improve on a word and character model for Indonesian financial news?</p></div></div>
+    <section class="panel pad">
+      <h2>How the test was set up</h2>
+      <div class="columns prose">
+        <div><h3>Data and labeling</h3><p id="splits"></p><p id="agreement"></p></div>
+        <div><h3>Model selection</h3>
+          <p>IndoBERT started from indobenchmark/indobert-base-p1. Fine-tuning used AdamW, a learning rate of 0.00003 and batches of 16. Validation macro F1 determined the checkpoint.</p>
+          <p>The baseline uses logistic regression on TF-IDF word and character sequences. After tuning regularization on validation data, it refit on both training and validation headlines.</p></div>
+      </div>
+    </section>
+    <section class="panel pad" id="errors">
+      <h2>Which headlines did the models miss?</h2>
+      <p>Rows show human labels. Columns show predictions. Select a count to read those headlines.</p>
+      <div class="columns" id="matrices"></div>
+    </section>
+    <section class="panel pad" id="training">
+      <h2>IndoBERT training</h2><p id="checkpoint"></p>
+      <div class="columns" id="curves"></div>
+    </section>
+    <section class="panel pad prose">
+      <h2>How to interpret the results</h2>
+      <p>Macro F1 weights the three classes equally. The paired bootstrap resamples the same test headlines for both models 5,000 times and measures the difference in macro F1 each time.</p>
+      <p>One person labeled the test set from a single publisher. Ambiguous wording and small class counts limit how well these results generalize. The labels describe investor sentiment, not future returns.</p>
+    </section>
+  </div>
+  <noscript>Enable JavaScript to explore the predictions.</noscript>
+</main>
+<footer class="wrap">APAN 5910 · Applied Deep Learning <span>Columbia University · Fall 2026</span></footer>
+<dialog id="detail" aria-labelledby="story">
+  <div class="row"><span id="date"></span><form method="dialog"><button aria-label="Close" class="close">×</button></form></div>
+  <h2 id="story" lang="id"></h2><div id="judgments"></div><p id="reason"></p>
+  <button class="btn primary" id="retry">Analyze this headline</button>
+</dialog>
+<script id="data" type="application/json">/*DATA*/</script>
+<script>/*SCRIPT*/</script>
+</body>
+</html>

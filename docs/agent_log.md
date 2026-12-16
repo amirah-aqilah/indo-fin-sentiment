@@ -34,3 +34,10 @@ Raw notes on how coding agents were used, for the report's "use of coding agents
 - The agent can't type into Terminal, so I ran `bash run.sh` on my Mac (training on MPS: about 40 s).
 - Second run failed with "No module named indofin" (likely the macOS hidden flag on the .pth file in an iCloud-synced folder). Fixed by setting PYTHONPATH in run.sh.
 - Agent added bootstrap CIs and the AI-label ceiling after seeing the gap between models was small, then checked report claims against the data ("boncos" appears 0 times in train; 21 of 37 IndoBERT errors are on headlines where AI and human labels disagree).
+
+## Session 3, Dec 15 to 16, Codex
+
+- Reviewed the running Gradio interface and redesigned the presentation around the comparison, individual errors and validation results. The original results view hid the charts, changed width between tabs and disabled analysis when weights were absent.
+- Verified the original training and validation CSVs matched this checkout, restored the local IndoBERT checkpoint and refit the baseline on the same splits after a scikit-learn version warning. Both models reproduced all 100 saved predictions. No weight files went into Git.
+- Added an offline report, filters, error examples and model probability comparisons. The examples illustrate errors without attributing them to proven causes. The updated dashboard uses the saved test predictions rather than the earlier run log, which predates a test-label correction.
+- Checked the dashboard with API tests, JavaScript filter tests and a comparison against the saved metrics. The local process still required a restart to view changes.
