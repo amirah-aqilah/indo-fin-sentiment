@@ -4,6 +4,10 @@ Does a fine-tuned financial language model identify the right sector and risk ex
 
 ## Start here
 
+[Open the interactive dashboard](https://indofin-news.amirahpersonal1.chatgpt.site/) · [Compare models](https://indofin-news.amirahpersonal1.chatgpt.site/#test) · [Data sources](https://indofin-news.amirahpersonal1.chatgpt.site/IndoFin_Data_Sources.pdf)
+
+The public dashboard covers a fixed sample from March 2025 to December 2026. Choose a sector or topic, open a headline to see its source, or inspect the 100 test examples. Scores measure agreement with AI labels pending independent review. For new headlines, run the Python app below.
+
 **Offline.** In the submission ZIP, open dist/IndoFin_Study.html in a browser. It contains all saved classifications, evaluation scores and interactive confusion matrices. A Git checkout generates it with bash run.sh export.
 
 **Code and results.** The [replication guide](docs/replication.md) maps the report to source files, training commands, plots and a worked example. The three main models run in PyTorch. A fourth run freezes FinBERT as an experimental control.
