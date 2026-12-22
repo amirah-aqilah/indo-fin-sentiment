@@ -3,30 +3,93 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>IndoFin | Indonesian market sentiment</title>
+  <title>IndoFin | Indonesian financial news</title>
   <link rel="icon" href="data:,">
   <style>/*STYLE*/</style>
 </head>
 <body>
-<header>
-  <div class="wrap mast">
-    <a class="brand" href="#overview" aria-label="IndoFin overview">
-      <svg viewBox="0 0 34 32" aria-hidden="true">
-        <path fill="#91b7ff" d="M0 28 8 14h7L7 28Z"/><path fill="#5286ff" d="M10 28 24 4h7L17 28Z"/>
-        <path fill="#fff" d="M20 28 30 11l4 7-6 10Z"/>
-      </svg>IndoFin
-    </a>
-    <nav aria-label="Dashboard">
-      <a href="#overview">Overview</a><a href="#headlines">Headlines</a>
-      <a href="#analyze">Analyze</a><a href="#method">Method</a>
-    </nav>
-    <span class="byline">Amirah Hadi Aqilah</span>
+<header class="wrap">
+  <div class="mast">
+    <div class="issue" id="issue" hidden>
+      <button id="older" aria-label="Previous edition">‹</button>
+      <label>
+        <span class="issue-label">Morning edition</span>
+        <select id="edition" aria-label="Morning edition"></select>
+      </label>
+      <button id="newer" aria-label="Next edition">›</button>
+    </div>
+    <a class="brand" href="#brief" aria-label="IndoFin home">IndoFin</a>
+    <div class="byline">Amirah Hadi Aqilah
+      <button id="print" title="Print or save as PDF" aria-label="Print or save as PDF">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6M6 17H3V9h18v8h-3M6 14h12v7H6zM17 11.5h1"/></svg>
+        Print
+      </button>
+    </div>
   </div>
+  <nav aria-label="Dashboard">
+    <a href="#brief">Morning brief</a><a href="#banks">Banks</a>
+    <a href="#overview">Model results</a><a href="#headlines">Test headlines</a>
+    <a href="#analyze">Analyze</a><a href="#method">Method</a>
+  </nav>
 </header>
 <main class="wrap">
+  <div id="brief" class="screen" hidden>
+    <div class="spread">
+      <article>
+        <div class="dateline"><span id="subject"></span><span id="period"></span></div>
+        <h1 id="lead"></h1>
+        <p id="deck"></p>
+        <figure>
+          <div class="row">
+            <h2 id="figure-title"></h2>
+            <div class="switch" role="group" aria-label="Chart units">
+              <button data-unit="share" aria-pressed="true">Share</button>
+              <button data-unit="count" aria-pressed="false">Count</button>
+            </div>
+          </div>
+          <div class="keys"><span>Negative</span><span>Other</span><span id="average"></span></div>
+          <div id="timeline"></div>
+          <figcaption id="chart-readout" aria-live="polite"></figcaption>
+        </figure>
+      </article>
+      <aside>
+        <h2 id="watch-title">Market watch</h2>
+        <p id="watch-intro"></p>
+        <div id="banks"><div id="watch"></div></div>
+        <div class="archive-select">
+          <label for="alerts">Alert archive</label>
+          <select id="alerts"></select>
+        </div>
+        <p id="rule"></p>
+      </aside>
+    </div>
+    <div class="spread evidence">
+      <section>
+        <div class="row">
+          <h2 id="sources-title">Source headlines</h2>
+          <select id="scope" aria-label="Filter source headlines">
+            <option value="all">All headlines</option>
+            <option value="negative">IndoBERT negative</option>
+            <option value="diff">Models disagree</option>
+          </select>
+        </div>
+        <div id="sources" aria-live="polite"></div>
+      </section>
+      <aside>
+        <h2>What to check</h2>
+        <p id="followup"></p>
+        <h3>How the models read it</h3>
+        <div id="comparison"></div>
+        <p id="sensitivity"></p>
+        <a class="link" href="#overview">See test results →</a>
+      </aside>
+    </div>
+    <p class="source-note">Source · CNBC Indonesia, Market. Times in WIB. Independent research on news coverage. Alerts describe changes in reporting and do not predict financial distress. <a class="link" href="#method">Method</a></p>
+  </div>
+
   <div id="overview" class="screen">
     <div class="intro">
-      <div><h1>Indonesian market sentiment</h1><p id="source"></p></div>
+      <div><h1>Sentiment model results</h1><p id="source"></p></div>
       <button class="btn export">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>
         Export CSV
@@ -111,6 +174,18 @@
   <div id="method" class="screen" hidden>
     <div class="intro"><div><h1>Data and method</h1>
       <p>Does fine-tuning IndoBERT improve on a word and character model for Indonesian financial news?</p></div></div>
+    <section class="panel pad prose" id="monitor-method">
+      <h2>How the morning brief works</h2>
+      <p id="robustness"></p>
+      <div class="columns">
+        <div><h3>Which headlines count?</h3>
+          <p>Each morning edition covers the previous calendar day in Jakarta. The bank view uses the last seven days because individual banks appear less often. The final scrape day is incomplete and excluded. An edition needs 35 consecutive days of observations.</p>
+          <p>We remove media prefixes such as “Video” before scoring and count each exact title at its earliest appearance. Indonesian keywords, names and tickers assign topics and banks. A headline might match several rows, miss an indirect reference or describe the same event as another story.</p></div>
+        <div><h3>When does an alert appear?</h3>
+          <p>We divide matching titles by all distinct titles in the window. An alert needs at least three matches, at least twice the share in the preceding 28 days and two or more negative IndoBERT predictions. A first appearance qualifies if both counts pass. The archive lists each qualifying window, including overlapping weeks. Selected editions have editorial summaries tied to specific source titles. Other editions show counts and the latest matching headline.</p>
+          <p>These are exploratory thresholds. We scored the archive retrospectively, including training and validation examples. The separate test set measures sentiment classification. We haven’t tested whether alerts precede financial distress.</p></div>
+      </div>
+    </section>
     <section class="panel pad">
       <h2>How the test was set up</h2>
       <div class="columns prose">

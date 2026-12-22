@@ -298,7 +298,7 @@ function matrix(m,i) {
       line.map((count,x)=>{
         const share = count/(line.reduce((a,b)=>a+b)||1);
         return `<td><button data-x="${x}" data-y="${y}" aria-label="${labels[y]} predicted as ${labels[x]}, ${count} headlines"
-          style="background:rgba(49,94,233,${.04+.96*share});color:${share>.62?"white":"#0b1837"}">${count}</button></td>`;
+          style="background:rgba(170,13,35,${.04+.96*share});color:${share>.52?"white":"#191919"}">${count}</button></td>`;
       }).join("")+"</tr>").join("")}</tbody></table>`;
   for (const label of labels) {
     $("view").add(new Option(`${m.name} predicts ${label}`,i+label));
@@ -309,7 +309,7 @@ function matrix(m,i) {
   $("matrices").append(panel);
 }
 function curve(name, keys, max) {
-  const colors = ["#315ee9","#efa443"];
+  const colors = ["#bd0c26","#80838a"];
   const x = i => 44+362*i/Math.max(epochs.length-1,1);
   const y = v => 166-144*v/max;
   const lines = [0,.25,.5,.75,1].map(t=>`<path d="M44 ${y(t*max)}H406" stroke="#dfe5ed"/>
@@ -343,14 +343,25 @@ function method() {
   }
 }
 
+const monitor = data.archive ? setupBrief(data.archive) : null;
+for (const selector of ['nav a[href="#brief"]', 'nav a[href="#banks"]', '#monitor-method']) {
+  document.querySelector(selector).hidden = !monitor;
+}
+$("print").onclick = () => window.print();
 function navigate() {
   const screens = [...document.querySelectorAll(".screen")];
-  const current = screens.find(el=>"#"+el.id===location.hash) || $("overview");
+  const banks = location.hash==="#banks";
+  const current = screens.find(el => el.id!=="brief" && "#"+el.id===location.hash)
+    || (monitor ? $("brief") : $("overview"));
+  const inBrief = current.id==="brief";
+  $("issue").hidden = !inBrief;
+  const active = banks && inBrief ? "#banks" : "#"+current.id;
   screens.forEach(el=>el.hidden = el!==current);
   for (const a of document.querySelectorAll("nav a")) {
-    if(a.hash==="#"+current.id) a.setAttribute("aria-current","page");
+    if(a.hash===active) a.setAttribute("aria-current","page");
     else a.removeAttribute("aria-current");
   }
+  if(inBrief) monitor(banks);
   window.scrollTo(0,0);
 }
 overview();

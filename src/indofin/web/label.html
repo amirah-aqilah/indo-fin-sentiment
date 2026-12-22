@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>IndoFin | Label headlines</title>
+<style>
+*{box-sizing:border-box}body{margin:0;border-top:5px solid #be1026;color:#202126;font:15px/1.4 -apple-system,BlinkMacSystemFont,Arial,sans-serif}main{width:min(940px,94%);margin:0 auto 40px}header,.row,footer{display:flex;align-items:center;justify-content:space-between;gap:9px;flex-wrap:wrap}
+header{border-bottom:2px solid;padding:10px 0}b{font:bold 38px Georgia;color:#be1026;letter-spacing:-2px;margin-right:auto}
+button,select{cursor:pointer;border:1px solid #cbced3;background:white;font:inherit;color:inherit;border-radius:4px;padding:8px 12px}button:hover,button:focus-visible{border-color:#b41225;background:#f7f7f8}button:disabled{opacity:.4;cursor:default}button.active,#save{background:#b00c23;color:white;border-color:#b00c23}button.active small{color:white}
+.row{margin:15px 0 7px}progress{display:block;width:100%;accent-color:#bc1025;height:7px}h1{font:600 clamp(24px,3.3vw,35px)/1.15 Georgia;letter-spacing:-.6px;margin:14px 0;min-height:2.3em}h2{font-size:16px;margin:0 0 8px}small,#status,p{color:#565a63;font-size:13px}#choices{display:grid;grid-template-columns:1fr 1fr;gap:32px;border-top:1px solid #bbb;padding:14px 0}section button{display:block;width:100%;text-align:left;padding:6px 10px;margin-bottom:5px;line-height:1.16}section button small{margin-left:8px}kbd{display:inline-block;width:21px;font:12px monospace;color:inherit;opacity:.8}footer{border-top:1px solid #ccc;padding:12px 0}#status{flex:1;text-align:center}summary{cursor:pointer;font-weight:600}#notice{color:#a3091c}a{color:#9e0d22}p{margin:8px 0}dialog{border:1px solid #ddd;max-width:min(420px,90%);padding:23px}dialog::backdrop{background:#2226}
+@media(max-width:740px){#choices{gap:9px}section button{padding:8px 5px;font-size:14px;min-height:46px}section button small{display:block;font-size:11px;margin:3px 0 0}kbd{display:none}b{font-size:29px}header button{font-size:13px;padding:7px}#status{flex-basis:100%;order:3}h1{min-height:auto}h2{font-size:14px}}
+</style>
+<main>
+<header><b>IndoFin</b><button id="load">Resume CSV</button><input id="file" type="file" accept=".csv" hidden><button id="save">Save labels ↓</button></header>
+<div class="row"><strong id="count"></strong><span><select aria-label="Jump to headline" id="jump"></select> of 100</span></div>
+<progress id="bar" max="100" value="0"></progress>
+<h1 id="story"></h1>
+<p>Use the headline alone. Choose one sector and all relevant risks. Press Enter to confirm.</p>
+<div id="choices"><section id="sector"><h2>1. Which sector is central?</h2></section><section id="risk"><h2>2. Which risks apply?</h2></section></div>
+<footer><button id="confirmLabel" class="active">Confirm ↵</button><button id="back">← Back</button><button id="skip">Skip →</button><span id="status" aria-live="polite"></span><button id="next">Next blank</button></footer>
+<p id="notice" role="alert"></p>
+<details><summary>How to handle a close call</summary>
+<p>Pick the subject of the story. If OJK discusses bank lending, select Banking. Use Cross-sector finance only for multiple financial sectors or a system-wide issue. Choose Public finance for fiscal policy and sovereign funds, Central banking &amp; FX for monetary policy and currencies.</p>
+<p>Risk means exposure, even if the news is positive. A loan default is Credit. A bank struggling to meet withdrawals is Liquidity. An app failure blocking withdrawals is Operational. A currency move is Market. A breach of lending rules is Compliance. A merger affecting the business model is Strategic. Choose No clear risk for routine announcements without a specific exposure. Skip unclear cases and revisit them later.</p>
+<p>Use the keys shown beside the options, or click. The left arrow goes back and the right arrow skips. Save a CSV before closing. Resume CSV restores a saved session in the same file.</p></details>
+<dialog id="done"><h2 id="milestone"></h2><p>Save the CSV. Use Resume CSV here, or Import labels under Test headlines to score the models.</p><button id="download">Save labels ↓</button> <button id="more">Continue</button></dialog>
+</main>
+<script id="items" type="application/json">/*ITEMS*/</script>
+<script>
+const $=id=>document.getElementById(id), rows=JSON.parse($('items').textContent);
+const options={
+sector:{"Banking":"Banks, deposits, mortgages","Capital markets":"Stocks, exchanges, funds","Central banking & FX":"BI, currencies, reserves","Public finance":"Budget, tax, state funds","Digital finance":"Fintech, QRIS, crypto","Nonbank financing":"Leasing, microcredit, P2P","Insurance & pensions":"Coverage, pension funds","Industry & commerce":"Nonfinancial companies","Cross-sector finance":"System-wide or multiple sectors"},
+risk:{"Credit":"Loans, arrears, default","Liquidity":"Withdrawals, cash, refinancing","Market":"Prices, FX, interest rates","Operational":"Outages, scams, cyberattacks","Compliance":"Regulation, sanctions, misconduct","Strategic":"Mergers, strategy, competition","No clear risk":"No specific exposure in the title"}};
+const keys={sector:"123456789",risk:"qwertyu"},key="indofin-review-"+rows[0].article_id+"-multilabel";
+let labels={},i=0,paused=false;
+const id=()=>rows[i].article_id;
+const complete=r=>Boolean(labels[r.article_id]?.sector&&labels[r.article_id]?.risk);
+const firstBlank=()=>rows.findIndex(r=>!complete(r));
+try{labels=JSON.parse(localStorage.getItem(key)||"{}");i=Math.max(firstBlank(),0)}catch{}
+for(const group of Object.keys(options)){
+ Object.entries(options[group]).forEach(([value,hint],j)=>{
+ const b=document.createElement("button");b.dataset.key=keys[group][j];b.dataset.value=value;
+ b.innerHTML="<kbd>"+keys[group][j].toUpperCase()+"</kbd><strong></strong><small></small>";
+ b.querySelector("strong").textContent=value;b.querySelector("small").textContent=hint;b.onclick=()=>choose(group,value);$(group).append(b)
+ })
+}
+rows.forEach((r,n)=>$("jump").add(new Option(n+1,n)));
+function draw(){
+ const total=rows.filter(complete).length;
+ $("story").textContent=rows[i].headline;
+ $("count").textContent=total+" labeled · "+(total<50?"First goal 50":"Full set 100");
+ $("bar").value=total;$("jump").value=i;
+ rows.forEach((r,n)=>$("jump").options[n].textContent=(n+1)+(complete(r)?" ✓":""));
+ $("back").disabled=i===0;$("next").disabled=total===100;
+ $("status").textContent=complete(rows[i])?"Ready. Press Enter to advance.":labels[id()]?.sector?"Now choose a risk": "Start with the sector";
+ for(const group in options)for(const b of $(group).querySelectorAll("button")){
+ const active=(labels[id()]?.[group]||"").split("|").includes(b.dataset.value);b.classList.toggle("active",active);b.setAttribute("aria-pressed",active)}
+}
+function persist(){try{localStorage.setItem(key,JSON.stringify(labels))}catch{$("notice").textContent="Local saving is unavailable. Save your CSV before closing."}}
+function go(n){if(paused||n<0)return;i=n;draw()}
+function advance(){for(let j=1;j<=rows.length;j++){let n=(i+j)%rows.length;if(!complete(rows[n])){go(n);return}}}
+function choose(group,value){
+ if(paused)return;
+ const item=labels[id()]??={};
+ if(group==="sector")item.sector=value;
+ else if(value==="No clear risk")item.risk=value;
+ else{
+  const tags=new Set((item.risk||"").split("|").filter(r=>r&&r!=="No clear risk"));
+  if(tags.has(value))tags.delete(value);else tags.add(value);
+  item.risk=[...tags].join("|")
+ }
+ persist();draw()
+}
+$("confirmLabel").onclick=()=>{
+ if(!complete(rows[i])){$("notice").textContent="Choose a sector and at least one option for risk.";return}
+ $("notice").textContent="";
+ paused=true;setTimeout(()=>{paused=false;const n=rows.filter(complete).length;
+ if(n===50||n===100){$("milestone").textContent=n+" headlines labeled";$("done").showModal()}else advance()},220)
+}
+function save(){
+ const out=["article_id,sector,risk",...rows.filter(complete).map(r=>[r.article_id,labels[r.article_id].sector,labels[r.article_id].risk].join(","))];
+ const a=document.createElement("a");a.download="IndoFin_labels_"+(out.length-1)+".csv";a.href=URL.createObjectURL(new Blob([out.join("\r\n")],{type:"text/csv"}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500)
+}
+$("save").onclick=$("download").onclick=save;
+$("more").onclick=()=>$("done").close();$("done").onclose=advance;
+$("back").onclick=()=>go(i-1);$("skip").onclick=()=>go((i+1)%rows.length);$("next").onclick=advance;
+$("jump").onchange=e=>{go(+e.target.value);e.target.blur()};
+$("load").onclick=()=>$("file").click();
+$("file").onchange=async e=>{
+ const file=e.target.files[0];if(!file)return;
+ const lines=(await file.text()).trim().split(/\r?\n/);e.target.value="";
+ const patch={};
+ for(const line of lines.slice(1)){const [num,s,r]=line.split(",");
+ if(patch[num]||r?.includes("No clear risk|")||r?.includes("|No clear risk")||!rows.some(x=>String(x.article_id)===num)||!Object.hasOwn(options.sector,s)||!r||!r.split("|").every(name=>Object.hasOwn(options.risk,name))){$("notice").textContent="Choose a CSV from this labeling form.";return}
+ patch[num]={sector:s,risk:r}}
+ if(!Object.keys(patch).length)return;
+ if(Object.keys(patch).some(k=>labels[k]&&(patch[k].sector!==labels[k].sector||patch[k].risk!==labels[k].risk))&&!confirm("Replace conflicting answers with the saved CSV?"))return;
+ Object.assign(labels,patch);persist();go(Math.max(0,firstBlank()));$("notice").textContent="Loaded "+(lines.length-1)+" labels."
+};
+document.addEventListener("keydown",e=>{
+ if(e.ctrlKey||e.metaKey||e.altKey||e.repeat||$("done").open||e.target.tagName==="SELECT")return;
+ const b=document.querySelector('[data-key="'+(e.key.match(/^[a-z0-9]$/i)?e.key.toLowerCase():"none")+'"]');
+ if(e.key==="Enter"){e.preventDefault();$("confirmLabel").click();return} if(b)b.click();if(e.key==="ArrowLeft")go(i-1);if(e.key==="ArrowRight")go((i+1)%rows.length)
+});
+draw();
+</script></html>

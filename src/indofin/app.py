@@ -9,7 +9,6 @@ from functools import lru_cache
 from pathlib import Path
 from threading import Lock
 
-import gradio as gr
 import pandas as pd
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import HTMLResponse
@@ -18,6 +17,7 @@ from sklearn.metrics import confusion_matrix, precision_recall_fscore_support
 
 from indofin.baselines import TFIDF_PATH
 from indofin.config import DATA, FINETUNED, LABELS, RESULTS
+from indofin.monitor import load_archive
 
 WEB = Path(__file__).parent / "web"
 MODELS = {"indobert_ft": "IndoBERT", "tfidf_logreg": "TF-IDF + LR"}
@@ -89,6 +89,7 @@ def dashboard_data():
         "live": available(), "labels": LABELS, "names": MODELS, "sizes": sizes,
         "history": read_json(history if history.exists() else RESULTS / "training_history.json"),
         "rows": [], "models": [], "interval": None,
+        "archive": load_archive(DATA / "raw" / "cnbc_market_headlines.csv", RESULTS / "archive_scores.csv"),
     }
     path = RESULTS / "test_predictions.csv"
     if not path.is_file():
@@ -124,6 +125,17 @@ def export_scores(rows):
 
 
 def page(offline=False):
+    if (RESULTS / "study/FinBERT.json").exists():
+        from indofin.demo import page as study_page
+        return study_page(offline)
+    report = RESULTS / "routing.json"
+    if report.is_file():
+        from indofin.routing import render
+        return render(report)
+    return sentiment_page(offline)
+
+
+def sentiment_page(offline=False):
     payload = dashboard_data()
     if offline:
         export_scores(payload["rows"])
@@ -131,8 +143,10 @@ def page(offline=False):
     # Escape '<' so a scraped headline cannot close the JSON script element.
     data = json.dumps(payload, allow_nan=False).replace("<", "\\u003c")
     template = (WEB / "index.html").read_text(encoding="utf-8")
+    scripts = "\n".join((WEB / name).read_text(encoding="utf-8")
+                        for name in ("brief.js", "dashboard.js"))
     return (template.replace("/*STYLE*/", (WEB / "style.css").read_text(encoding="utf-8"))
-            .replace("/*SCRIPT*/", (WEB / "dashboard.js").read_text(encoding="utf-8"))
+            .replace("/*SCRIPT*/", scripts)
             .replace("/*DATA*/", data))
 
 
@@ -141,12 +155,28 @@ class Headline(BaseModel):
 
 
 def build_app():
-    # The locked Gradio includes Server. Older Gradio releases use FastAPI directly.
-    server = getattr(gr, "Server", FastAPI)(title="IndoFin")
+    server = FastAPI(title="IndoFin")
 
     @server.get("/", response_class=HTMLResponse)
     def home():
         return HTMLResponse(page(), headers={"Cache-Control": "no-store"})
+
+    @server.get("/sentiment", response_class=HTMLResponse)
+    def sentiment():
+        return sentiment_page()
+
+    @server.get("/label", response_class=HTMLResponse)
+    def label():
+        from indofin.routing import label_form
+        return label_form()
+
+    @server.post("/predict")
+    def predict(item: Headline):
+        from indofin.demo import predict as predict_study
+        if not item.text.strip():
+            raise HTTPException(422, "Enter a headline.")
+        with INFERENCE_LOCK:
+            return predict_study(item.text)
 
     @server.post("/analyze")
     def analyze(item: Headline):
@@ -170,11 +200,8 @@ def main():
             file.write(html)
         return
     app = build_app()
-    if hasattr(app, "launch"):
-        app.launch(server_name="127.0.0.1", share=False, ssr_mode=False)
-    else:
-        import uvicorn
-        uvicorn.run(app, host="127.0.0.1", port=7860)
+    import uvicorn
+    uvicorn.run(app, host="127.0.0.1", port=7860)
 
 
 if __name__ == "__main__":

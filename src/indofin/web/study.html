@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>IndoFin | Indonesia financial news</title><style>/*CSS*/</style>
+<header><div class="mast"><span>Indonesia <br>Mar 2025 to Dec 2026</span><strong>IndoFin</strong><span>Amirah Hadi Aqilah<br>Applied Deep Learning</span></div>
+<nav><a href="#highlights">Highlights</a><a href="#sector">Sector</a><a href="#topics">Topics</a><a href="#test">Test headlines</a></nav></header>
+<main>
+<section id="highlights">
+<div class="spread"><article><div class="kicker">Market brief &nbsp; / &nbsp; MSCI review</div>
+<h1>MSCI’s review reached beyond the stock exchange</h1>
+<p class="deck">Of the 21 headlines mentioning MSCI, 11 covered market rules. Others tracked foreign capital flows and the rupiah. For an investor briefing, separate proposed changes to the index from the market’s response.</p>
+<div class="line"><h3>MSCI mentions in the sample</h3><button id="msci">Read all 21 →</button></div>
+<div id="trend"></div><small>Monthly headline counts, January to December 2026. December ends on the 15th.</small></article>
+<aside><h2>Recurring exposures</h2><p>16 Nov to 15 Dec · Select a row to see the headlines.</p><div id="watch"></div><small>Counts reflect reporting frequency. Several stories may cover one event.</small></aside></div>
+</section>
+<section id="sector" hidden><h1>Sector</h1><p>Which part of the economy does the story concern? Select a sector, then narrow the results by topic or risk.</p><div class="split" id="sectorBars"></div></section>
+<section id="topics" hidden><h1>Topics</h1><p>What happened? Select an issue to compare coverage across sectors.</p><div class="split" id="topicBars"></div></section>
+<section id="test" hidden>
+<div class="line"><h1>Model comparison</h1><select id="sample" aria-label="Test sample"><option value="all">All 100 test headlines</option><option value="random">50 random headlines</option><option value="enriched">50 risk-enriched headlines</option><option value="multi">Multiple risk labels</option></select></div>
+<p id="basis"></p><div id="summary"></div>
+<div class="line"><h2>Where the models disagree</h2><select id="model" aria-label="Model for inspection"></select></div>
+<div class="split"><div><h3>Sector confusion matrix</h3><p>Rows are reference sectors. Columns are predictions. Select a count to inspect it.</p><div id="matrix"></div></div>
+<div><h3>Risk decisions</h3><p>Each risk is a separate yes or no decision. Select a count to inspect it.</p><div id="binary"></div><small>TP, correct flag. FP, false alarm. FN, missed exposure. TN, correct exclusion.</small></div></div>
+<details><summary>Training, threshold selection and label sources</summary><p>One sector and zero or more risks per headline. Topics are editorial tags. The training set contains 800 headlines. Another 100 determined the checkpoints and risk thresholds by the mean of sector and risk macro F1. All three models share the same split. FinBERT updates its final transformer block and two new output heads. The BiLSTM learns word embeddings from scratch.</p>
+<p>AI labels cover the full sample. The test set combines 50 random ANTARA titles and 50 selected to emphasize rarer risks. Agreement with those labels does not establish expert accuracy or predict a financial event.</p><div id="settings"></div></details>
+<div class="spread"><article><h2>Test a headline</h2>
+<p id="prompt"></p><form id="try"><textarea id="title" required maxlength="500" placeholder="Enter an English headline"></textarea><button class="red">Compare models</button> <button type="button" id="example">Next example</button></form><div id="prediction" aria-live="polite"></div></article>
+<aside><h2>Independent review</h2><p>Use the blind review form before reading the predictions. Import its CSV to calculate scores against your labels for the reviewed rows.</p>
+<a href="/label" target="_blank" id="blind">Open review form ↗</a> <button id="importer">Import labels</button> <button id="restore">Use AI labels</button><input type="file" id="file" accept=".csv" hidden><p id="notice" role="status"></p></aside></div>
+</section>
+<div id="ledger">
+<div class="line"><h2 id="heading">News archive</h2><div><button id="flags">Flagged</button> <button id="export">Export CSV ↓</button></div></div>
+<div class="controls"><input type="search" id="q" placeholder="Search headlines" aria-label="Search headlines"><select id="s" aria-label="Sector"></select><select id="t" aria-label="Topic"></select><select id="r" aria-label="Risk"></select><select id="origin" aria-label="Source"></select><select id="errors" aria-label="Prediction filter"></select><button id="clear">Reset</button></div>
+<div id="count" role="status"></div><div id="list"></div>
+<div class="line" id="pager"><button id="prev">← Previous</button><span id="pages"></span><button id="next">Next →</button></div>
+</div>
+</main>
+<footer>Independent research · 900 ANTARA English headlines and 100 CNBC Indonesia translations. A selected sample, not a complete news feed. AI assigned the sector, topic and risk labels. Analyst edits override them in the archive. Risk describes exposure, not severity. Open a headline to review it. Multiple risk tags may apply.</footer>
+<dialog id="detail"><div class="line"><small id="info"></small><button id="close" aria-label="Close">×</button></div><h2 id="story"></h2><p id="original" lang="id"></p><a target="_blank" rel="noopener noreferrer" id="source">Read original article ↗</a>
+<p id="models"></p><label>Sector<select id="editS"></select></label><fieldset id="editR"><legend>Risk exposures · select all that apply</legend></fieldset><p id="action"></p>
+<label>Analyst note<textarea id="note" maxlength="600"></textarea></label><label><input type="checkbox" id="flag"> Flag for follow-up</label><div class="line"><button class="red" id="apply">Save review</button><button id="undo">Remove review</button></div><small>Reviews stay in this browser. Export a CSV to keep a copy. Reviews do not change test scores.</small></dialog>
+<script id="data" type="application/json">/*DATA*/</script><script>/*JS*/</script></html>

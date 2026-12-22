@@ -41,3 +41,30 @@ Raw notes on how coding agents were used, for the report's "use of coding agents
 - Verified the original training and validation CSVs matched this checkout, restored the local IndoBERT checkpoint and refit the baseline on the same splits after a scikit-learn version warning. Both models reproduced all 100 saved predictions. No weight files went into Git.
 - Added an offline report, filters, error examples and model probability comparisons. The examples illustrate errors without attributing them to proven causes. The updated dashboard uses the saved test predictions rather than the earlier run log, which predates a test-label correction.
 - Checked the dashboard with API tests, JavaScript filter tests and a comparison against the saved metrics. The local process still required a restart to view changes.
+
+## Session 4, Dec 16, Codex
+
+- Added a newspaper-style morning brief and bank view using the existing CNBC Indonesia archive. Scored both local models on 3,162 distinct titles. Aligned media-prefix removal with training after a cross-check found mismatches.
+- Added keyword and ticker rules, historical shares, exploratory coverage thresholds, editorial summaries keyed to source IDs, and a comparison of alerts under each model. The sentiment test set and trained weights are unchanged.
+- Added unit tests for dates, thresholds, score consistency, overlapping subjects, missing data, and source links. The archive includes training examples. No alert performance against financial outcomes was measured.
+
+## Session 5, Dec 17, Codex
+
+- Collected 543 English-language ANTARA titles with URLs. Translated 100 CNBC Indonesia headlines and kept the original text. AI assigned primary sectors, topics and risks, including all 100 English evaluation references. No human labels for the new tasks were claimed.
+- Compared a two-head neural classifier against logistic regression, adding financial vocabulary and distinguishing central bank names after checking example errors. Used five-fold development checks and held out 100 ANTARA titles from fitting. Results are provisional agreement with AI annotations.
+- Added analyst review, CSV import/export, a separate blind labeling form and four English dashboard sections. The original sentiment project stays separate.
+
+## Session 6, Dec 17, Codex
+
+- The project owner requested distinct sectors and topics, an analyst flag and support for several risk types. The earlier priority score gave no specific reason for review. The study now tests one sector and six binary risks using headline text alone.
+- Expanded to 1,000 headlines, preserved the 100 test IDs and created a sector-stratified validation set. AI assigned labels. The earlier human sentiment labels address another question.
+- Trained a logistic baseline, a PyTorch BiLSTM and a partially fine-tuned FinBERT. Stored validation traces, test matrices, predictions and trained neural parameters. Replayed 300 model decisions on the 100 test titles using the live code.
+- Built the four-section dashboard, blind review form, resampling audit and automated tests. Added draft report text and charts. Human validation and the author's reflection are pending.
+- A useful result of the comparison was the gap between individual risk recall and exact agreement. FinBERT recovered more exposures but over-flagged many titles. Small test strata and subjectivity limit conclusions. The next evaluation should involve untouched dates and independent reviewers.
+
+## Session 7, Dec 21, Codex
+
+- Checked the Python and PyTorch requirement. Reimplemented the logistic baseline with PyTorch autograd, added a fixture comparing it with scikit-learn and saved the selected parameters. Predictions for all 1,000 titles, the three validation settings and the selected threshold were unchanged.
+- Ran a frozen FinBERT control. Updating the last block improved agreement much more for sector than for risk. The comparison uses one seed and AI labels.
+- A clean setup revealed a missing SOCKS dependency during model download. Added the HTTP client extra to the uv lockfile and verified loading the pinned checkpoint with an empty model cache.
+- Expanded the paper's prior work, connected examples to the error analysis and added a code walkthrough. The student still needs to review the implementation and supply an independent reflection. No automated labeling is counted as human review.

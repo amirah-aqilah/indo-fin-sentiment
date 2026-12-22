@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>IndoFin | Indonesia financial news</title><style>/*CSS*/</style>
+<header><div class="mast"><span>Indonesia <br>2 Jan to 15 Dec 2026</span><strong>IndoFin</strong><span>Amirah Hadi Aqilah<br>Applied Deep Learning</span></div>
+<nav><a href="#highlights">Highlights</a><a href="#sector">Sector</a><a href="#topics">Topics</a><a href="#test">Test headlines</a></nav></header>
+<main>
+<section id="highlights">
+<div class="spread"><article><div class="kicker">Market brief &nbsp; / &nbsp; MSCI review</div>
+<h1>MSCI’s review reached beyond the stock exchange</h1>
+<p class="deck">Of the 21 headlines mentioning MSCI, 11 covered market rules. Others tracked foreign capital flows and the rupiah. For an investor briefing, separate proposed changes to the index from the market’s response.</p>
+<div class="line"><h3>MSCI mentions in the sample</h3><button id="msci">Read all 21 →</button></div>
+<div id="trend"></div><small>Monthly headline counts, January to December 2026. December ends on the 15th.</small></article>
+<aside><h2>Recurring exposures</h2><p>16 Nov to 15 Dec · Select a row to see the headlines.</p><div id="watch"></div><small>Counts reflect reporting frequency. Several stories may cover one event.</small></aside></div>
+</section>
+<section id="sector" hidden><h1>Sector</h1><p>Which part of the economy does the story concern? Select a sector, then narrow the results by topic or risk.</p><div class="split" id="sectorBars"></div></section>
+<section id="topics" hidden><h1>Topics</h1><p>What happened? Select an issue to compare coverage across sectors.</p><div class="split" id="topicBars"></div></section>
+<section id="test" hidden>
+<div class="spread"><article><h2>Test a headline</h2>
+<p>Enter an English headline to compare both models.</p>
+<form id="try"><textarea id="title" required maxlength="400" placeholder="A bank faces rising defaults on small business loans"></textarea>
+<button class="red">Predict sector and risk</button></form><div id="prediction" aria-live="polite"></div>
+</article><aside><h2>100 test headlines</h2><p>All 100 ANTARA headlines have AI reference labels. Scores show agreement with those labels. Optional human labels are scored separately.</p>
+<button id="importer" class="red">Import human labels</button> <input type="file" id="file" accept=".csv" hidden><p id="notice" role="status"></p></aside></div>
+<div id="human"></div>
+<details><summary>Development results and method</summary>
+<p>Five-fold validation on 543 AI-labeled headlines, 443 ANTARA originals and 100 translated CNBC Indonesia titles. The model sees only English text. Its two outputs share two hidden layers of 80 and 40 units. Logistic regression uses the same word, character and financial vocabulary features weighted with TF-IDF. Topic tags are editorial. No sentiment score enters either prediction.</p><div id="dev"></div>
+<p>Development scores measure agreement with AI labels. The final models trained on all 543 examples. We reserved another 100 ANTARA headlines for evaluation. The first 50 are random. The second 50 were sampled by preliminary risk label to include less common risks. Compare the batches separately.</p></details>
+</section>
+<div id="ledger">
+<div class="line"><h2 id="heading">News archive</h2><div><button id="flags">Flagged</button> <button id="export">Export CSV ↓</button></div></div>
+<div class="controls"><input type="search" id="q" placeholder="Search headlines" aria-label="Search headlines"><select id="s" aria-label="Sector"></select><select id="t" aria-label="Topic"></select><select id="r" aria-label="Risk"></select><select id="origin" aria-label="Source"></select><select id="errors" aria-label="Prediction filter"></select><button id="clear">Reset</button></div>
+<div id="count" role="status"></div><div id="list"></div>
+<div class="line" id="pager"><button id="prev">← Previous</button><span id="pages"></span><button id="next">Next →</button></div>
+</div>
+</main>
+<footer>Independent research · 543 ANTARA English headlines and 100 CNBC Indonesia translations. A selected sample, not a complete news feed. AI assigned the sector, topic and risk labels. Analyst edits override them in the archive. Risk describes exposure, not severity. Open a headline to review it.</footer>
+<dialog id="detail"><div class="line"><small id="info"></small><button id="close" aria-label="Close">×</button></div><h2 id="story"></h2><p id="original" lang="id"></p><a target="_blank" rel="noopener noreferrer" id="source">Read original article ↗</a>
+<p id="models"></p><label>Sector<select id="editS"></select></label><label>Primary risk<select id="editR"></select></label><p id="action"></p>
+<label>Analyst note<textarea id="note" maxlength="600"></textarea></label><label><input type="checkbox" id="flag"> Flag for follow-up</label><div class="line"><button class="red" id="apply">Save review</button><button id="undo">Remove review</button></div><small>Reviews stay in this browser. Export a CSV to keep a copy. Reviews do not change test scores.</small></dialog>
+<script id="data" type="application/json">/*DATA*/</script><script>/*JS*/</script></html>

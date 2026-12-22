@@ -8,7 +8,9 @@ AI vs human labels: agreement 0.740, Cohen's kappa 0.610
 [transformers] You passed `num_labels=3` which is incompatible to the `id2label` map of length `5`.
 Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
 device=mps  train=350  val=50  model=indobenchmark/indobert-base-p1
-Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 19642.45it/s]
+
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 199/199 [00:00<00:00, 19642.45it/s]
 [transformers] [1mBertForSequenceClassification LOAD REPORT[0m from: indobenchmark/indobert-base-p1
 Key               | Status  | 
 ------------------+---------+-
@@ -20,35 +22,52 @@ Notes:
   epoch 1 step 10/22 loss 1.0486
   epoch 1 step 20/22 loss 1.0001
 epoch 1: train_loss 1.0008  val_loss 0.9235  val_F1 0.3610
-Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00,  2.17it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00,  2.17it/s]
+
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]
+Writing model shards: 100%|██████████| 1/1 [00:00<00:00,  2.17it/s]
+Writing model shards: 100%|██████████| 1/1 [00:00<00:00,  2.17it/s]
   epoch 2 step 10/22 loss 0.8705
   epoch 2 step 20/22 loss 0.7945
 epoch 2: train_loss 0.7744  val_loss 0.7319  val_F1 0.5705
-Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00,  2.11it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00,  2.11it/s]
+
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]
+Writing model shards: 100%|██████████| 1/1 [00:00<00:00,  2.11it/s]
+Writing model shards: 100%|██████████| 1/1 [00:00<00:00,  2.11it/s]
   epoch 3 step 10/22 loss 0.4411
   epoch 3 step 20/22 loss 0.4092
 epoch 3: train_loss 0.4029  val_loss 0.6532  val_F1 0.7155
-Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00,  2.58it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00,  2.58it/s]
+
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]
+Writing model shards: 100%|██████████| 1/1 [00:00<00:00,  2.58it/s]
+Writing model shards: 100%|██████████| 1/1 [00:00<00:00,  2.58it/s]
   epoch 4 step 10/22 loss 0.2114
   epoch 4 step 20/22 loss 0.1584
 epoch 4: train_loss 0.1490  val_loss 0.6664  val_F1 0.7677
-Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00,  2.15it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00,  2.14it/s]
+
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]
+Writing model shards: 100%|██████████| 1/1 [00:00<00:00,  2.15it/s]
+Writing model shards: 100%|██████████| 1/1 [00:00<00:00,  2.14it/s]
   epoch 5 step 10/22 loss 0.0654
   epoch 5 step 20/22 loss 0.0584
 epoch 5: train_loss 0.0555  val_loss 0.6971  val_F1 0.7689
-Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00,  2.82it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00,  2.82it/s]
+
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]
+Writing model shards: 100%|██████████| 1/1 [00:00<00:00,  2.82it/s]
+Writing model shards: 100%|██████████| 1/1 [00:00<00:00,  2.82it/s]
   epoch 6 step 10/22 loss 0.0226
   epoch 6 step 20/22 loss 0.0348
 epoch 6: train_loss 0.0327  val_loss 0.7381  val_F1 0.7669
-saved best model (val F1 0.7689) to /Users/amirahhha/Documents/indo-fin-sentiment/models/indobert_ft
+saved best model (val F1 0.7689) to ./models/indobert_ft
 === evaluate ===
 TF-IDF best C=10.0
-Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 5327.46it/s]
+
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 201/201 [00:00<00:00, 5327.46it/s]
 
        model  accuracy  macro_f1  f1_negative  f1_neutral  f1_positive
  indobert_ft      0.63    0.6320       0.6197      0.6216       0.6545
 tfidf_logreg      0.62    0.6182       0.6757      0.5789       0.6000
 
 37 IndoBERT errors -> results/errors_indobert_ft.csv
-figures -> /Users/amirahhha/Documents/indo-fin-sentiment/results/figures
+figures -> ./results/figures
 === DONE ===

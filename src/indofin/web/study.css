@@ -1,0 +1,22 @@
+table{border-collapse:collapse;width:100%;text-align:right;font-size:14px;margin:12px 0 20px}
+th,td{border-bottom:1px solid #d1d3d8;padding:8px 6px}
+th{background:#f1f2f4;color:#43464c;font-size:12px;white-space:nowrap}
+td:first-child,th:first-child{text-align:left;font-weight:600}
+#summary,#matrix,#binary,#settings,#models,#prediction{overflow-x:auto}
+#summary td:nth-child(4),#summary td:nth-child(8){font-weight:bold;color:#af1126}
+#summary td:nth-child(6),#summary th:nth-child(6){border-left:1px solid #bebfc3}
+#matrix :is(td,th),#binary td{font-size:12px;padding:4px 2px}
+#matrix td:first-child{width:25%;padding-right:6px}
+#matrix button,#binary button{border:none;width:100%;border-radius:0;padding:7px 4px;font-variant-numeric:tabular-nums}
+#matrix .hit{background:#dfe2e6;font-weight:600}
+#matrix .miss{background:#f9e3e7;color:#aa0b20}
+#matrix button:enabled:hover,#binary button:enabled:hover{background:#b80922;color:white}
+#binary button{text-align:right}#prediction td,#models td{text-align:left}#prediction th,#models th{text-align:left}
+#editR{border:1px solid #ccc;display:grid;grid-template-columns:repeat(2,1fr);margin:16px 0;padding:10px}
+#editR label{margin:4px 0;font-size:14px;font-weight:400}
+#editR input{accent-color:#bb0921}#test h3{margin-top:14px}#try textarea{margin:0 0 10px;min-height:85px}
+#detail{max-height:93vh}#action,#original{font:16px/1.4 Georgia,serif}
+#test .split{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}
+#test .split>div{min-width:0}
+@media(max-width:970px){#test .split{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:520px){#editR{grid-template-columns:1fr}#summary tr>*:first-child{position:sticky;left:0;background:white;white-space:nowrap}#matrix table{min-width:480px}#prediction table,#models table{font-size:12px}nav{gap:4px}}
